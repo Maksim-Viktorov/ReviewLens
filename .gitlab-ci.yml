@@ -1,10 +1,12 @@
 stages:
   - install
+  - format
   - test
   - build
   - deploy
 
 cache:
+  key: ${CI_COMMIT_REF_SLUG}
   paths:
     - node_modules/
 
@@ -21,11 +23,17 @@ build_project:
     - npm run build
   artifacts:
     paths:
-      - dist/
+      - build/
 
-deploy_to_production:
+deploy_to_ec2:
   stage: deploy
   script:
-    - echo "Deploying to production..."
+    - echo "Deploying to AWS EC2..."
+    - apt-get update && apt-get install -y openssh-client
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H $EC2_HOST >> ~/.ssh/known_hosts
+    - scp -r build/* $EC2_USER@$EC2_HOST:/var/www/html/
   only:
     - main
