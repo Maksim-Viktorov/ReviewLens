@@ -1,17 +1,21 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "Backend services template with Express/TypeScript",
+  "description": "Backend services template with Express, TypeScript and Tsoa",
   "main": "build/index.js",
   "author": "SwEng16",
   "scripts": {
-    "dev": "npx ts-node ./src/index.ts",
-    "build": "",
-    "start": ""
+    "build": "tsoa spec-and-routes && tsc && tsc-alias",
+    "start": "node build/index.js"
   },
   "dependencies": {
+    "@types/swagger-ui-express": "^4.1.7",
     "express": "^4.21.2",
-    "ts-node": "^10.9.2"
+    "joi": "^17.13.3",
+    "swagger-ui-express": "^5.0.1",
+    "ts-node": "^10.9.2",
+    "tsc-alias": "^1.8.10",
+    "tsoa": "^6.6.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.0"

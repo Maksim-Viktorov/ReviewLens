@@ -1,13 +1,11 @@
 # Backend setup
 
-## Steps to start your own service
+## Steps to start
 
 1. Clone this repository
-2. Install Node.js if you don’t already have it
+2. Install NodeJs if you don’t already have it
 3. Run `npm i` to install all packages
-4. Create your own local development database and test database and configure `.env` and `.env.local` variables based on the `.env.example`
-5. Run application with `npm run dev`
-6. Go to `http://localhost:8000/`
+4. Create your own local development database and test database and configure `.env` and `.env.test` variables based on the `.env.example`
 
 ---
 
@@ -19,6 +17,7 @@ For deployment use the following steps:
 
 1. npm run build
 2. npm start
+3. Go to `http://localhost:8000/api/docs`
 
 
 ## Quick intro to project structure
@@ -30,10 +29,14 @@ This project consists of the following layers:
 - `db`: Database configuration, model definitions
 - `services`: Business logic, connecting controllers to the database, and communicating directly with database models or external services
 - `middlewares`: Express middlewares that can be used directly in Express Routerin controllers
-- `shared`: Shared logic and reusable utility code.
+- `shared`: Shared logic and reusable code.
 - `interfaces`: DTO objects and Request and Response type interfaces (TypeScript).
-- `commands`: Specific commands to run the application in a different mode than the default HTTP mode, such as starting a queue, subscribing to a queue, performing management instructions, and so on.
-- `tests`: Tests and shared test helpers.
+- `commands`: Specific commands to run the application in a different mode than or setting up database models (see package.json)
+- `tests`: Tests and shared test helpers
+
+For more info on tsoa, read here:
+
+- https://tsoa-community.github.io/docs/
 
 ## DEV and TEST configurations
 
@@ -42,7 +45,7 @@ This application has two environment cofigurations:
 - `.env` - DEV environment configuration
 - `.env.test` - TEST environment configuration
 
-Copy `.env.example` into `.env` and `.env.test` and modify variables for your local development environment.
+Copy `.env.example` into `.env` and `.env.test` and modify variables for your local development environment
 
 ## Tests
 
