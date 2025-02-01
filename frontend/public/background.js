@@ -20,3 +20,29 @@ chrome.action.onClicked.addListener(() => {
     }
   });
 });
+
+// Function to send active tab's URL and title to the React frontend
+function sendActiveTabInfo() {
+  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    if (tabs.length > 0) {
+      const tab = tabs[0];
+      chrome.runtime.sendMessage({ 
+        type: "ACTIVE_TAB_UPDATE", 
+        url: tab.url, 
+        title: tab.title 
+      });
+    }
+  });
+}
+
+// Listen for tab switching
+chrome.tabs.onActivated.addListener(() => {
+  sendActiveTabInfo();
+});
+
+// Listen for tab updates (e.g., navigating within the same tab)
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.status === "complete" && tab.active) {
+    sendActiveTabInfo();
+  }
+});

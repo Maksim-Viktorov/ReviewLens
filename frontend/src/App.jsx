@@ -2,26 +2,33 @@ import React, { useEffect, useState } from "react";
 import './App.css'
 
 function App() {
-  const [activeTab, setActiveTab] = useState(null);
+  const [activeTab, setActiveTab] = useState({ url: "", title: "" });
 
   useEffect(() => {
-    // Send a message to the content script to get the active tab
-    window.postMessage({ action: "getActiveTab" }, "*");
+    // Function to request the current active tab
+    const requestActiveTab = () => {
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        if (tabs.length > 0) {
+          setActiveTab({ url: tabs[0].url, title: tabs[0].title });
+        }
+      });
+    };
 
-    // Listen for responses from the content script
-    const handleMessage = (event) => {
-      if (event.source !== window) return;
-
-      if (event.data.action === "getActiveTabResponse" && event.data.tab) {
-        setActiveTab(event.data.tab);
+    // Listener for messages from the Chrome extension
+    const messageListener = (message) => {
+      if (message.type === "ACTIVE_TAB_UPDATE") {
+        setActiveTab({ url: message.url, title: message.title });
       }
     };
 
-    window.addEventListener("message", handleMessage);
+    chrome.runtime.onMessage.addListener(messageListener);
 
-    // Clean up the event listener
+    // Request active tab info on first load
+    requestActiveTab();
+
+
     return () => {
-      window.removeEventListener("message", handleMessage);
+      chrome.runtime.onMessage.removeListener(messageListener);
     };
   }, []);
 
@@ -32,8 +39,8 @@ function App() {
       {activeTab && (
         <div>
           <h2>Active Tab Info</h2>
-          <p>Title: {activeTab.title}</p>
-          <p>URL: {activeTab.url}</p>
+          <p>Title: {activeTab.title || "No active tab detected"}</p>
+          <p>URL: {activeTab.url || "No active tab detected"}</p>
         </div>
       )}
     </div>

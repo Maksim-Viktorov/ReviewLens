@@ -3,7 +3,7 @@
   "name": "Dell: Review Lense",
   "version": "1.0",
   "description": "A Chrome extension with a React side panel.",
-  "permissions": ["sidePanel", "tabs"],
+  "permissions": ["sidePanel", "tabs", "webNavigation"],
   "background": {
     "service_worker": "background.js"
   },
