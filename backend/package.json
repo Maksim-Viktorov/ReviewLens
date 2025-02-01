@@ -1,0 +1,19 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "Backend services template with Express/TypeScript",
+  "main": "build/index.js",
+  "author": "SwEng16",
+  "scripts": {
+    "dev": "npx ts-node ./src/index.ts",
+    "build": "",
+    "start": ""
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ts-node": "^10.9.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0"
+  }
+}
