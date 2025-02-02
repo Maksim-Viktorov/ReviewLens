@@ -5,13 +5,14 @@ export interface ReviewResponse {
     last_update_time: Date;
     features: ReviewFeature[];
     reviews?: Review[];
-    phoneNumbers: string[];
 }
 
+// TODO: Add more fields to the ReviewFeature interface
 interface ReviewFeature {
     name: string;
 }
 
+// TODO: Add more fields to the Review interface
 interface Review {
     name: string;
 }

@@ -15,8 +15,8 @@ Environment variables examples are in `.env.example`. This project needs to run 
 
 For deployment use the following steps:
 
-1. npm run build
-2. npm start
+1. `npm run build`
+2. `npm start`
 3. Go to `http://localhost:8000/api/docs`
 
 
@@ -49,4 +49,4 @@ Copy `.env.example` into `.env` and `.env.test` and modify variables for your lo
 
 ## Tests
 
-It hasn’t been implemented yet
+Jest tests are expected soon
