@@ -1,8 +1,18 @@
-# React + Vite
+## Instructions
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+# Install npm packages
+```
+cd frontend
+npm install
+npm i -D vite-plugin-static-copy
+npm install pnpm
+```
+# Create extension
+```
+npm run build -> creates dist folder
+open Chrome
+go to chrome://extensions/
+toggle developer mode
+click load unpacked
+select dist folder
+```
