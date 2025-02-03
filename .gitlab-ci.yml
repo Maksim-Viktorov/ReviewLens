@@ -1,39 +1,61 @@
 stages:
-  - install
-  - format
-  - test
   - build
+  - test
   - deploy
 
+# Cache node_modules to speed up builds
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
-    - node_modules/
+    - frontend/node_modules/
+#    - backend/node_modules/
 
-
-
-run_tests:
-  stage: test
-  script:
-    - npm test
-
-build_project:
+# Build frontend Docker image
+build_frontend:
   stage: build
   script:
-    - npm run build
+    - cd frontend
+    - docker build -t frontend:${CI_COMMIT_SHORT_SHA} .
   artifacts:
     paths:
-      - build/
+      - frontend/build/
 
-deploy_to_ec2:
+# Build backend Docker image
+#build_backend:
+#  stage: build
+#  script:
+#    - cd backend
+#    - docker build -t backend:${CI_COMMIT_SHORT_SHA} .
+
+# Run frontend tests
+test_frontend:
+  stage: test
+  script:
+    - cd frontend
+    - npm install
+    - npm test
+
+# Run backend tests
+#test_backend:
+#  stage: test
+#  script:
+#    - cd backend
+#    - npm install
+#    - npm test
+
+# Deploy to a server or container registry
+deploy:
   stage: deploy
   script:
-    - echo "Deploying to AWS EC2..."
-    - apt-get update && apt-get install -y openssh-client
-    - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
-    - ssh-keyscan -H $EC2_HOST >> ~/.ssh/known_hosts
-    - scp -r build/* $EC2_USER@$EC2_HOST:/var/www/html/
+    - echo "Deploying frontend and backend..."
+    # Example: Push Docker images to a container registry
+    - docker tag frontend:${CI_COMMIT_SHORT_SHA} your-registry/frontend:${CI_COMMIT_SHORT_SHA}
+#    - docker tag backend:${CI_COMMIT_SHORT_SHA} your-registry/backend:${CI_COMMIT_SHORT_SHA}
+    - docker push your-registry/frontend:${CI_COMMIT_SHORT_SHA}
+#    - docker push your-registry/backend:${CI_COMMIT_SHORT_SHA}
+    # Example: Deploy to a server using SSH
+    - ssh user@server "docker pull your-registry/frontend:${CI_COMMIT_SHORT_SHA}"
+#    - ssh user@server "docker pull your-registry/backend:${CI_COMMIT_SHORT_SHA}"
+    - ssh user@server "docker-compose up -d"
   only:
     - main
