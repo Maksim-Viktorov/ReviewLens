@@ -1,6 +1,6 @@
 # SwEng25_Group16_ReviewLense
 
-# For frontend
+# For Frontend
 
 cd frontend
 npm install

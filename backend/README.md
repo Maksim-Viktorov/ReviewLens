@@ -22,6 +22,8 @@ For deployment use the following steps:
 
 ## Quick intro to project structure
 
+![design](assets/design.png)
+
 This project consists of the following layers:
 
 - `config`: Parses all environment variables for application and database configuration
