@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Route } from 'tsoa';
 
 @Route('review')
-export class HealthController extends Controller {
+export class ReviewController extends Controller {
   @Get()
   public async getReviews(): Promise<string> {
     return 'OK';
