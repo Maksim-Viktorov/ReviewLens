@@ -10,11 +10,11 @@ When the user is on a product page and is considering purchasing the product, th
 
 
 ## Installation
-# For Frontend
+### For Frontend
 
 Please navigate to the frontend folder for more instructions on how to set up the api.
 
-# For Backend
+### For Backend
 
 Please navigate to the backend folder for more instructions on how to set up the api.
 
