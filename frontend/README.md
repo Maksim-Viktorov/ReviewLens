@@ -1,6 +1,6 @@
 # Instructions
 
-# 1. Install npm packages
+## 1. Install npm packages
 ```
 cd frontend
 npm install
@@ -8,7 +8,7 @@ npm i -D vite-plugin-static-copy
 npm install react-bootstrap bootstrap
 npm install pnpm
 ```
-# Create extension
+## 2. Create extension
 ```
 pnpm run build -> creates dist folder
 open Chrome
