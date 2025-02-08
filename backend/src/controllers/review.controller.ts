@@ -59,6 +59,34 @@ export class ReviewController extends Controller {
     };  // Transforms the score to a range of 0-100
   }
 
+  @Get("test/{productId}")
+  public async getReviewsTest(productId: string): Promise<any> {
+    console.log(productId);
+    return {
+      score: 77,
+      features: [
+        {
+          productId: 26,
+          score: 67,
+          updated_time: "7 feb 2025",
+          features : {
+            screen: { score: 70 },
+            battery_life: { score: 50 }
+          }
+        },
+        {
+          productId: 77,
+          score: 77,
+          updated_time: "8 feb 2025",
+          features : {
+            screen: { score: 90 },
+            battery_life: { score: 11 }
+          }
+        },
+      ]
+    };
+  }
+
   @Post()
   public async createReview(): Promise<string> {
     return 'OK';
