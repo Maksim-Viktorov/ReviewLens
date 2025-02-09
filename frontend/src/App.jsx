@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
-import './App.css'
+import SentimentWheel from './components/SentimentWheel'; // Sentiment wheel imported into the widget
+import './App.css';
+
 
 function App() {
   const [activeTab, setActiveTab] = useState({ url: "", title: "" });
@@ -34,15 +36,15 @@ function App() {
 
   return (
     <div>
-      <h1>Welcome to the Side Panel!</h1>
-      <p>This is a React app running in a Chrome side panel.</p>
-      {activeTab && (
-        <div>
-          <h2>Active Tab Info</h2>
-          <p>Title: {activeTab.title || "No active tab detected"}</p>
-          <p>URL: {activeTab.url || "No active tab detected"}</p>
-        </div>
-      )}
+      
+    <h1>REVIEW LENS</h1>
+    <p>PROTOTYPE V1.0</p>
+    
+     {/* Sentiment Wheel component */}
+    <div>
+      <SentimentWheel percentage={0.5}/>
+    </div>
+
     </div>
   );
 }
