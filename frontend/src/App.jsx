@@ -9,7 +9,7 @@ function App() {
   useEffect(() => {
     // Function to request the current active tab
     const requestActiveTab = () => {
-      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      chrome.tabs?.query({ active: true, currentWindow: true }, (tabs) => {
         if (tabs.length > 0) {
           setActiveTab({ url: tabs[0].url, title: tabs[0].title });
         }
@@ -23,14 +23,14 @@ function App() {
       }
     };
 
-    chrome.runtime.onMessage.addListener(messageListener);
+    chrome.runtime?.onMessage?.addListener(messageListener);
 
     // Request active tab info on first load
     requestActiveTab();
 
 
     return () => {
-      chrome.runtime.onMessage.removeListener(messageListener);
+      chrome.runtime?.onMessage?.removeListener(messageListener);
     };
   }, []);
 
