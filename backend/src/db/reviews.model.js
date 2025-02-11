@@ -17,6 +17,13 @@ const reviewSchema = mongoose.Schema(
                 score: Number,
                 review_count: Number
             }
+        ],
+        sustainability_scores: [
+            {
+                overall: Number,
+                power_consumption: Number,
+                power_efficiency: Number
+            }
         ]
     },
     {
