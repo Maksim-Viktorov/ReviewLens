@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
-import './App.css'
+import './App.css';
+import Image from 'react-bootstrap/Image';
+import DellLogo from "./assets/brand-dell.svg";
 
 function App() {
   const [activeTab, setActiveTab] = useState({ url: "", title: "" });
@@ -34,6 +36,7 @@ function App() {
 
   return (
     <div>
+      <Image src = {DellLogo} width = "50%"/>
       <h1>Welcome to the Side Panel!</h1>
       <p>This is a React app running in a Chrome side panel.</p>
       {activeTab && (
