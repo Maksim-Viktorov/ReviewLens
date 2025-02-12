@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import './App.css';
 import Image from 'react-bootstrap/Image';
 import Ratio from 'react-bootstrap/Ratio';
-import DellLogo from "./assets/brand-delltechnologies.svg";
+import DellLogo from "./assets/dell-technologies-logo.svg";
 
 function App() {
   const [activeTab, setActiveTab] = useState({ url: "", title: "" });
@@ -36,8 +36,8 @@ function App() {
   }, []);
 
   return (
-    <div class="container">
-      <Image id ="dellLogo" src = {DellLogo}/>
+    <div className="container">
+      <Image id ="dellLogo" src = {DellLogo} className="logo"/>
       {/* <div style={{ width: 500, height: 'auto' }}>
         <embed type="image/svg+xml" src="/assets/brand-delltechnologies.svg"/>
       </div> */}
