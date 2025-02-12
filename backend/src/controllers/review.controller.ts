@@ -63,28 +63,14 @@ export class ReviewController extends Controller {
   public async getReviewsTest(productId: string): Promise<any> {
     console.log(productId);
     return {
-      score: 77,
-      features: [
-        {
-          productId: 26,
-          score: 67,
-          updated_time: "7 feb 2025",
-          features : {
-            screen: { score: 70 },
-            battery_life: { score: 50 }
-          }
-        },
-        {
-          productId: 77,
-          score: 77,
-          updated_time: "8 feb 2025",
-          features : {
-            screen: { score: 90 },
-            battery_life: { score: 11 }
-          }
-        },
-      ]
-    };
+      product_id: "latitude-14-5440-laptop",
+      score: 85,
+      confidenceLevel: 70,
+      features: {
+        case: "positive",
+        battery: "negative"
+      }
+   }
   }
 
   @Post()
