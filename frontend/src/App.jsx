@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import './App.css';
 import Image from 'react-bootstrap/Image';
-import Ratio from 'react-bootstrap/Ratio';
 import DellLogo from "./assets/dell-technologies-logo.svg";
 
 function App() {
@@ -37,17 +36,17 @@ function App() {
 
   return (
     <div className="container">
-      <Image id ="dellLogo" src = {DellLogo} className="logo"/>
-      {/* <div style={{ width: 500, height: 'auto' }}>
-        <embed type="image/svg+xml" src="/assets/brand-delltechnologies.svg"/>
-      </div> */}
-      <h1>Welcome to the Side Panel!</h1>
-      <p>This is a React app running in a Chrome side panel.</p>
+      <header>
+        <Image id ="dellLogo" src = {DellLogo} className="logo"/>
+      </header>
+      <h2>
+        {activeTab.title || "No active tab detected"}
+      </h2>
       {activeTab && (
         <div>
-          <h2>Active Tab Info</h2>
+          {/* <h2>Active Tab Info</h2>
           <p>Title: {activeTab.title || "No active tab detected"}</p>
-          <p>URL: {activeTab.url || "No active tab detected"}</p>
+          <p>URL: {activeTab.url || "No active tab detected"}</p> */}
         </div>
       )}
     </div>
