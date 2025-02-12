@@ -30,7 +30,7 @@ This project consists of the following layers:
 - `controllers`: Accept requests and return responses. Route definitions are made in controllers
 - `db`: Database configuration, model definitions
 - `services`: Business logic, connecting controllers to the database, and communicating directly with database models or external services
-- `middlewares`: Express middlewares that can be used directly in Express Routerin controllers
+- `middlewares`: Express middlewares that can be used directly in Express Router in controllers
 - `shared`: Shared logic and reusable code.
 - `interfaces`: DTO objects and Request and Response type interfaces (TypeScript).
 - `commands`: Specific commands to run the application in a different mode than or setting up database models (see package.json)
