@@ -1,5 +1,7 @@
 import { Controller, Get, Post, Route } from 'tsoa';
 import axios from 'axios';
+import { faker } from '@faker-js/faker';
+
 import config from '@src/config';
 
 import { TextAnalyticsClient, AzureKeyCredential } from "@azure/ai-text-analytics";
@@ -61,14 +63,20 @@ export class ReviewController extends Controller {
 
   @Get("test/{productId}")
   public async getReviewsTest(productId: string): Promise<any> {
-    console.log(productId);
+
+    const featuresSize = Math.floor(Math.random() * 11)
+    let features: any = {}
+
+    for (let i = 0; i < featuresSize; i++) {
+      features[`${faker.hacker.adjective()}`] = Math.random() < 0.5 ? "positive" : "negative"
+    }
+
     return {
-      product_id: "latitude-14-5440-laptop",
-      score: 85,
-      confidenceLevel: 70,
+      product_id: `${productId}`,
+      score: Math.floor(Math.random() * 101),
+      confidenceLevel: Math.floor(Math.random() * 101),
       features: {
-        case: "positive",
-        battery: "negative"
+        ...features
       }
    }
   }
