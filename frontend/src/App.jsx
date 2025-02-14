@@ -5,8 +5,7 @@ import DellLogo from "./assets/dell-technologies-logo.svg";
 
 function App() {
   const [activeTab, setActiveTab] = useState({ url: "", title: "" });
-  const [productName, setProductName] = useState("");
-  const [productId, setProductId] = useState("");
+  const [product, setProduct] = useState({name: "", id: ""});
 
 
   const extractProductInfo = (url) => {
@@ -21,14 +20,16 @@ function App() {
       console.log(index);
       if (index > 0) {
           let productNameSegment = pathSegments[index - 1]; // Product name is the segment before "apd" or "spd"
+          let realProductName = productNameSegment === "pdp"? pathSegments[index + 1]:  productNameSegment;
 
           // Replace hyphens with spaces and capitalize words
-          setProductName(productNameSegment
+          let finalProductName = realProductName
               .replace(/-/g, ' ') 
-              .replace(/\b\w/g, char => char.toUpperCase())); 
+              .toUpperCase(); 
           
-          setProductId(pathSegments[index + 1]);
-          console.log(pathSegments[index - 1], pathSegments[index + 1]);
+          let productId = pathSegments[index + 1];
+          setProduct({name: finalProductName, id: productId});
+          //console.log(productName, pathSegments[index + 1]);
       }
 
       return null; // Return null if "apd" or "spd" not found
@@ -70,10 +71,13 @@ function App() {
 
   useEffect(() => {
     if (activeTab.url) {
-      setProductName(extractProductInfo(activeTab.url));
+      const extractedProductName = extractProductInfo(activeTab.url);
+      if (extractedProductName) {
+        setProduct({name :extractedProductName});
+        console.log(product.name);
+      }
     }
-  }, [activeTab.url]); 
-
+  }, [activeTab.url]);
 
   return (
     <div className="container">
@@ -81,13 +85,15 @@ function App() {
         <Image id ="dellLogo" src = {DellLogo} className="logo"/>
       </header>
       <h2>
-        {activeTab.title || "No active tab detected"}
+        {product.name || "No product detected"}
       </h2>
-      {activeTab && (
+      {product.name && (
         <div>
-          {/* <h2>Active Tab Info</h2>
-          <p>Title: {activeTab.title || "No active tab detected"}</p>
-          <p>URL: {activeTab.url || "No active tab detected"}</p> */}
+          <p>I am a fish.
+          See me swim.
+          I am the water.
+          Be the water.
+          Be everything.</p>
         </div>
       )}
     </div>
