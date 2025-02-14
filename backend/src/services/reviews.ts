@@ -48,20 +48,25 @@ class ReviewService {
 
   static createSentiment = async (comments: ReviewComment[], lengthOfReviews: number): Promise<AnalayzeSentimentResponse> => {
     const client = new TextAnalyticsClient(config.languageEndpoint, new AzureKeyCredential(config.languageKey));
-    const results: any = await client.analyzeSentiment(comments, {
-      includeOpinionMining: true,
-    });
-
+    let results: any = [];
     let pos = 0;
     let neg = 0;
-    for (let i = 0; i < results.length; i++) {
-      if (results[i].sentiment = "positive") {
-        pos++;
-      }
-      else if (results[i].sentiment = "negative") {
-        neg++;
+    for (let i = 0; i < comments.length; i += 10) {
+      const batch = comments.slice(i, i + 10);
+      const batchResults: any = await client.analyzeSentiment(batch, {
+        includeOpinionMining: true,
+      });
+      results = results.concat(batchResults);
+  
+      for (let j = 0; j < batchResults.length; j++) {
+        if (batchResults[j].sentiment === "positive") {
+          pos++;
+        } else if (batchResults[j].sentiment === "negative") {
+          neg++;
+        }
       }
     }
+
     const weightedScore = (pos * 1 + neg * -1) / lengthOfReviews;
     return {
       score: (weightedScore + 1) * 50,
