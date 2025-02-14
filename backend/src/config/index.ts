@@ -4,5 +4,6 @@ export default {
   port: +(env.PORT || 8000),
   basePath: '/api',
   languageKey: env.LANGUAGE_KEY || 'test',
-  languageEndpoint: env.LANGUAGE_ENDPOINT || 'test'
+  languageEndpoint: env.LANGUAGE_ENDPOINT || 'test',
+  powerreviewUrl: 'https://display.powerreviews.com/m/1972472054/l/all/product/'
 };

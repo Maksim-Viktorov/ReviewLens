@@ -2,10 +2,10 @@
 
 ## Steps to start
 
-1. Clone this repository
+1. Clone this repository and `cd backend`
 2. Install NodeJs if you don’t already have it
 3. Run `npm i` to install all packages
-4. Create your own local development database and test database and configure `.env` and `.env.test` variables based on the `.env.example`
+4. Create your env file `cp .env.example .env`
 
 ---
 
