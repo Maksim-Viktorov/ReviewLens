@@ -1,10 +1,44 @@
 import React, { useEffect, useState } from "react";
-import SentimentWheel from './components/SentimentWheel'; // Sentiment wheel imported into the widget
 import './App.css';
-
+import Image from 'react-bootstrap/Image';
+import DellLogo from "./assets/dell-technologies-logo.svg";
 
 function App() {
   const [activeTab, setActiveTab] = useState({ url: "", title: "" });
+  const [product, setProduct] = useState({name: "", id: ""});
+
+
+  const extractProductInfo = (url) => {
+    try {
+      console.log(url)
+      const urlObj = new URL(url);
+      const pathSegments = urlObj.pathname.split('/').filter(Boolean); // Remove empty segments
+
+      // Find the index of "apd" or "spd"
+      const index = pathSegments.findIndex(seg => seg === "apd" || seg === "spd");
+
+      console.log(index);
+      if (index > 0) {
+          let productNameSegment = pathSegments[index - 1]; // Product name is the segment before "apd" or "spd"
+          let realProductName = productNameSegment === "pdp"? pathSegments[index + 1]:  productNameSegment;
+
+          // Replace hyphens with spaces and capitalize words
+          let finalProductName = realProductName
+              .replace(/-/g, ' ') 
+              .toUpperCase(); 
+          
+          let productId = pathSegments[index + 1];
+          setProduct({name: finalProductName, id: productId});
+          //console.log(productName, pathSegments[index + 1]);
+      }
+
+      return null; // Return null if "apd" or "spd" not found
+
+    } catch (error) {
+        console.error("Invalid URL:", error);
+        return null;
+    }
+  };
 
   useEffect(() => {
     // Function to request the current active tab
@@ -23,28 +57,45 @@ function App() {
       }
     };
 
-    chrome.runtime?.onMessage?.addListener(messageListener);
+
+    chrome.runtime.onMessage.addListener(messageListener);
 
     // Request active tab info on first load
     requestActiveTab();
-
 
     return () => {
       chrome.runtime?.onMessage?.removeListener(messageListener);
     };
   }, []);
 
-  return (
-    <div>
-      
-    <h1>REVIEW LENS</h1>
-    <p>PROTOTYPE V1.0</p>
-    
-     {/* Sentiment Wheel component */}
-    <div>
-      <SentimentWheel percentage={0.5}/>
-    </div>
 
+  useEffect(() => {
+    if (activeTab.url) {
+      const extractedProductName = extractProductInfo(activeTab.url);
+      if (extractedProductName) {
+        setProduct({name :extractedProductName});
+        console.log(product.name);
+      }
+    }
+  }, [activeTab.url]);
+
+  return (
+    <div className="container">
+      <header>
+        <Image id ="dellLogo" src = {DellLogo} className="logo"/>
+      </header>
+      <h2>
+        {product.name || "No product detected"}
+      </h2>
+      {product.name && (
+        <div>
+          <p>I am a fish.
+          See me swim.
+          I am the water.
+          Be the water.
+          Be everything.</p>
+        </div>
+      )}
     </div>
   );
 }
