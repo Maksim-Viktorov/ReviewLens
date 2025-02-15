@@ -1,18 +1,20 @@
 export interface ReviewResponse {
-    id: number;
-    positive_count: number;
-    negative_count: number;
-    last_update_time: Date;
-    features: ReviewFeature[];
-    reviews?: Review[];
+    lengthOfReviews: number;
+    comments: ReviewComment[];
 }
 
-// TODO: Add more fields to the ReviewFeature interface
-interface ReviewFeature {
-    name: string;
+export interface ReviewComment {
+    text: string;
+    id: string;
+    language: string;
 }
 
-// TODO: Add more fields to the Review interface
-interface Review {
-    name: string;
+export interface AnalayzeSentimentResponse {
+    score: number,
+    confidenceLevel: number,
+    features: features
+}
+
+interface features {
+    [key: string]: string;
 }

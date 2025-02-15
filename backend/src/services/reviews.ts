@@ -1,13 +1,96 @@
 // import Reviews from '@src/db/models/reviews';
 import {
+  AnalayzeSentimentResponse,
   ReviewResponse,
 } from '@src/interfaces/reviews';
 
+import axios from 'axios';
+import { faker } from '@faker-js/faker';
+import { TextAnalyticsClient, AzureKeyCredential } from "@azure/ai-text-analytics";
+
+import config from '@src/config';
+import { ReviewComment } from '@src/interfaces/reviews';
+
 class ReviewService {
-  static getReviews = async (): Promise<ReviewResponse[]> => {
-    // implement mognoose query here
-    return [];
+  static getComments = async (size: number, maxPages: number, productId: string): Promise<ReviewResponse> => {
+    const defaultSettings = `${productId}/reviews?apikey=c96a69b4-3ad1-4f2d-b12d-ad426b28f572&_noconfig=true&page_locale=en_IE&sort=Newest`
+
+    let maxPage = 0;
+    let flag = true;
+    let allReviews: any = [];
+    while (flag) {
+      const customSettings = `&paging.size=${size}&paging.from=${maxPage}`;
+      const url = config.powerreviewUrl + defaultSettings + customSettings;
+      const response: any = await axios.get(url);
+
+      if (response.data.paging?.next_page_url === undefined) {
+        flag = false;
+      }
+      if (maxPage === maxPages) {
+        flag = false;
+      }
+
+      maxPage++;
+      allReviews = allReviews.concat(response.data.results[0].reviews);
+    }
+
+    let allComments: ReviewComment[] = [];
+    for (let i = 0; i < allReviews.length; i++) {
+      allComments = allComments.concat({
+        text: allReviews[i].details.comments,
+        id: `${i}`,
+        language: 'en',
+      });
+    }
+    
+    return {comments: allComments, lengthOfReviews: allReviews.length};
   };
+
+  static createSentiment = async (comments: ReviewComment[], lengthOfReviews: number): Promise<AnalayzeSentimentResponse> => {
+    const client = new TextAnalyticsClient(config.languageEndpoint, new AzureKeyCredential(config.languageKey));
+    let results: any = [];
+    let pos = 0;
+    let neg = 0;
+    for (let i = 0; i < comments.length; i += 10) {
+      const batch = comments.slice(i, i + 10);
+      const batchResults: any = await client.analyzeSentiment(batch, {
+        includeOpinionMining: true,
+      });
+      results = results.concat(batchResults);
+  
+      for (let j = 0; j < batchResults.length; j++) {
+        if (batchResults[j].sentiment === "positive") {
+          pos++;
+        } else if (batchResults[j].sentiment === "negative") {
+          neg++;
+        }
+      }
+    }
+
+    const weightedScore = (pos * 1 + neg * -1) / lengthOfReviews;
+    return {
+      score: (weightedScore + 1) * 50,
+      confidenceLevel: 100,
+      features: results
+    };
+  };
+
+  static createTestSentiment = async (): Promise<AnalayzeSentimentResponse> => {
+    const featuresSize = Math.floor(Math.random() * 11)
+    let features: any = {}
+
+    for (let i = 0; i < featuresSize; i++) {
+      features[`${faker.hacker.adjective()}`] = Math.random() < 0.5 ? "positive" : "negative"
+    }
+
+    return {
+      score: Math.floor(Math.random() * 101),
+      confidenceLevel: Math.floor(Math.random() * 101),
+      features: {
+        ...features
+      }
+    }
+  }
 }
 
 export default ReviewService;

@@ -2,10 +2,10 @@
 
 ## Steps to start
 
-1. Clone this repository
+1. Clone this repository and `cd backend`
 2. Install NodeJs if you don’t already have it
 3. Run `npm i` to install all packages
-4. Create your own local development database and test database and configure `.env` and `.env.test` variables based on the `.env.example`
+4. Create your env file `cp .env.example .env`
 
 ---
 
@@ -30,7 +30,7 @@ This project consists of the following layers:
 - `controllers`: Accept requests and return responses. Route definitions are made in controllers
 - `db`: Database configuration, model definitions
 - `services`: Business logic, connecting controllers to the database, and communicating directly with database models or external services
-- `middlewares`: Express middlewares that can be used directly in Express Routerin controllers
+- `middlewares`: Express middlewares that can be used directly in Express Router in controllers
 - `shared`: Shared logic and reusable code.
 - `interfaces`: DTO objects and Request and Response type interfaces (TypeScript).
 - `commands`: Specific commands to run the application in a different mode than or setting up database models (see package.json)
