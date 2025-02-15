@@ -12,9 +12,9 @@ export interface ReviewComment {
 export interface AnalayzeSentimentResponse {
     score: number,
     confidenceLevel: number,
-    features: features
+    features?: ReviewFeatures
 }
 
-interface features {
+export interface ReviewFeatures {
     [key: string]: string;
 }
