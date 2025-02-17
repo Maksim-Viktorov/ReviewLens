@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import './App.css';
 import Image from 'react-bootstrap/Image';
 import DellLogo from "./assets/dell-technologies-logo.svg";
-import ConfidenceScore from "./components/Score";
+// import FeatureTable from "./components/Table";
+import FeatureList from "./components/List";
 
 function App() {
   const [activeTab, setActiveTab] = useState({ url: "", title: "" });
@@ -90,7 +91,8 @@ function App() {
       </h2>
       {product.name && (
         <div>
-          <ConfidenceScore Score={50}/>
+          <FeatureList likedFeatures={["apple", "banana", "strawberry", "pear"]} 
+              dislikedFeatures= {["orange", "grapefruit", "lychee"]}/>
         </div>
       )}
     </div>
