@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import './App.css';
 import Image from 'react-bootstrap/Image';
 import DellLogo from "./assets/dell-technologies-logo.svg";
+import ConfidenceScore from "./components/Score";
 
 function App() {
   const [activeTab, setActiveTab] = useState({ url: "", title: "" });
@@ -89,11 +90,7 @@ function App() {
       </h2>
       {product.name && (
         <div>
-          <p>I am a fish.
-          See me swim.
-          I am the water.
-          Be the water.
-          Be everything.</p>
+          <ConfidenceScore Score={50}/>
         </div>
       )}
     </div>
