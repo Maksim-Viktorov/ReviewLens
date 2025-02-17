@@ -5,7 +5,7 @@ const API_BASE_URL = "http://localhost:8000/api/review";
 class AuthService {
 
     getProductInfo(productId){
-        return axios.get(`${API_BASE_URL}${productId}}`, { 
+        return axios.get(`${API_BASE_URL}/${productId}`, { 
             headers: { 'Content-Type': 'application/json' } 
         });
     }

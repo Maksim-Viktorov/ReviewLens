@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import './App.css';
 import Image from 'react-bootstrap/Image';
 import DellLogo from "./assets/dell-technologies-logo.svg";
+import AuthServiceReviews from "./AuthServiceReviews";
 
 function App() {
   const [activeTab, setActiveTab] = useState({ url: "", title: "" });
@@ -80,7 +81,21 @@ function App() {
     }
   }, [activeTab.url]);
 
-  
+  useEffect(() => {
+    const fetchProductInfo = async () => {
+      if (!product.id) return; // Ensure product id exists
+      try {
+          const response = await AuthServiceReviews.getProductInfo(product.id);
+          console.log(response.data);
+      } catch (error) {
+          console.error("Error fetching data:", error);
+      }
+  };
+
+  fetchProductInfo();
+
+  }, [product.id]);
+
   
 
   return (
