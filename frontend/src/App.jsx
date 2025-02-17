@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import './App.css';
 import Image from 'react-bootstrap/Image';
 import DellLogo from "./assets/dell-technologies-logo.svg";
+// import FeatureTable from "./components/Table";
+import FeatureList from "./components/List";
+import ConfidenceScore from "./components/Score";
 import AuthServiceReviews from "./AuthServiceReviews";
 import { Loading } from "./components/Loading";
 import SentimentWheel from "./components/SentimentWheel";
@@ -124,6 +127,9 @@ function App() {
       </h2>
       {product.name && (
         <div>
+          <ConfidenceScore Score={50}/>
+          <FeatureList likedFeatures={["apple", "banana", "strawberry", "pear"]} 
+              dislikedFeatures= {["orange", "grapefruit", "lychee"]}/>
           <SentimentWheel percentage={score}/>
         </div>
       )}
