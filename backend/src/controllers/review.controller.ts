@@ -9,7 +9,7 @@ export class ReviewController extends Controller {
   @Get("{productId}")
   public async getReviews(productId: string): Promise<any> {
 
-    // powerreviews
+    // powerreviewsg
     let maxPage = 0;
     let flag = true;
     let allReviews: any = [];
