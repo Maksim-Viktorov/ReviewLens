@@ -17,7 +17,8 @@ function App() {
   const [productFound, setProductFound] = useState(false)
 
   const [score, setScore] = useState(0);
-  const [features, setFeatures] = useState({});
+  const [posFeatures, setPosFeatures] = useState([]);
+  const [negFeatures, setNegFeatures] = useState([]);
   const [confScore, setConfScore] = useState(0);
 
   const extractProductInfo = (url) => {
@@ -102,7 +103,11 @@ function App() {
           const response = await AuthServiceReviews.getProductInfo(product.id);
           console.log(response.data);
           setScore(response.data.score);
-          setFeatures(response.data.features);
+          const features = response.data.features;
+          const positiveFeatures = Object.keys(features).filter(feature => features[feature] === "positive");
+          setPosFeatures(positiveFeatures);
+          const negativeFeatures = Object.keys(features).filter(feature => features[feature] === "negative");
+          setNegFeatures(negativeFeatures);
           setConfScore(response.data.confidenceLevel);
       } catch (error) {
           console.error("Error fetching data:", error);
@@ -127,7 +132,7 @@ function App() {
       </h2>
       {product.name && (
         <div>
-          <ConfidenceScore Score={50}/>
+          <ConfidenceScore Score={confScore}/>
           <FeatureList likedFeatures={["apple", "banana", "strawberry", "pear"]} 
               dislikedFeatures= {["orange", "grapefruit", "lychee"]}/>
           <SentimentWheel percentage={score}/>
