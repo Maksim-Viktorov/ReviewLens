@@ -1,6 +1,7 @@
 // import Reviews from '@src/db/models/reviews';
 import {
   AnalayzeSentimentResponse,
+  ReviewFeatures,
   ReviewResponse,
 } from '@src/interfaces/reviews';
 
@@ -67,11 +68,20 @@ class ReviewService {
       }
     }
 
+    let features: ReviewFeatures = {};
+    for (let i = 0; i < results.length; i++) {
+      for (let j = 0; j < results[i].sentences.length; j++) {
+        for (let k = 0; k < results[i].sentences[j].opinions.length; k++) {
+          features[results[i].sentences[j].opinions[k].target.text] = results[i].sentences[j].opinions[k].target.sentiment;
+        }
+      }
+    }
+
     const weightedScore = (pos * 1 + neg * -1) / lengthOfReviews;
     return {
       score: (weightedScore + 1) * 50,
       confidenceLevel: 100,
-      features: results
+      features: features
     };
   };
 
