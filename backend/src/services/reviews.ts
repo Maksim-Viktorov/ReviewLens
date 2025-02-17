@@ -19,6 +19,7 @@ class ReviewService {
     let maxPage = 0;
     let flag = true;
     let allReviews: any = [];
+
     while (flag) {
       const customSettings = `&paging.size=${size}&paging.from=${maxPage}`;
       const url = config.powerreviewUrl + defaultSettings + customSettings;
@@ -44,10 +45,10 @@ class ReviewService {
       });
     }
     
-    return {comments: allComments, lengthOfReviews: allReviews.length};
+    return allComments;
   };
 
-  static createSentiment = async (comments: ReviewComment[], lengthOfReviews: number): Promise<AnalayzeSentimentResponse> => {
+  static createSentiment = async (comments: ReviewComment[]): Promise<AnalayzeSentimentResponse> => {
     const client = new TextAnalyticsClient(config.languageEndpoint, new AzureKeyCredential(config.languageKey));
     let results: any = [];
     let pos = 0;
@@ -77,10 +78,10 @@ class ReviewService {
       }
     }
 
-    const weightedScore = (pos * 1 + neg * -1) / lengthOfReviews;
+    const weightedScore = (pos * 1 + neg * -1) / comments.length;
     return {
       score: (weightedScore + 1) * 50,
-      confidenceLevel: 100,
+      confidenceLevel: comments.length / 100,
       features: features
     };
   };

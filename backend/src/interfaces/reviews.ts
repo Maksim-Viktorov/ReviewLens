@@ -1,7 +1,4 @@
-export interface ReviewResponse {
-    lengthOfReviews: number;
-    comments: ReviewComment[];
-}
+export type ReviewResponse = ReviewComment[];
 
 export interface ReviewComment {
     text: string;
