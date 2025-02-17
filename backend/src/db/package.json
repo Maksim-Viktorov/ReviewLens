@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-      "serve": "node ind.ts",
-      "dev": "nodemon ind.ts"
+      "dev": "nodemon --ext ts --exec ts-node server.ts",
+      "start": "node dist/server.js",
+      "build": "tsc"
   },
   "keywords": [],
   "author": "",
