@@ -1,13 +1,9 @@
-import GuageChart from 'react-gauge-chart'
+import { CircularProgressbar } from 'react-circular-progressbar';
+import 'react-circular-progressbar/dist/styles.css';
 
-const SentimentalWheel = ({percentage}) => {
+const SentimentWheel = ({percentage}) => {
     return (
-        <GuageChart id="gauge-chart5"
-  nrOfLevels={420}
-  arcsLength={[0.25,0.25,0.25, 0.25]}
-  colors={['#EA4228', '#FFA500', '#F5CD19', '#5BE12C']}
-  percent={percentage}
-  arcPadding={0.02}/>
+        <CircularProgressbar value={percentage} text={`${percentage}%`} />
     );
 }
-export default SentimentalWheel;
+export default SentimentWheel;

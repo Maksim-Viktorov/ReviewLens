@@ -2,11 +2,12 @@ import React, { useEffect, useState } from "react";
 import './App.css';
 import Image from 'react-bootstrap/Image';
 import DellLogo from "./assets/dell-technologies-logo.svg";
+import SentimentWheel from "./components/SentimentWheel";
 
 function App() {
   const [activeTab, setActiveTab] = useState({ url: "", title: "" });
   const [product, setProduct] = useState({name: "", id: ""});
-
+  const [score, setScore] = useState(0);
 
   const extractProductInfo = (url) => {
     try {
@@ -29,7 +30,7 @@ function App() {
           
           let productId = pathSegments[index + 1];
           setProduct({name: finalProductName, id: productId});
-          //console.log(productName, pathSegments[index + 1]);
+          return finalProductName; // Return the product name
       }
 
       return null; // Return null if "apd" or "spd" not found
@@ -37,6 +38,16 @@ function App() {
     } catch (error) {
         console.error("Invalid URL:", error);
         return null;
+    }
+  };
+
+  const fetchScore = async (productName) => {
+    try {
+      const response = await fetch(`http://localhost:8000/api/review/test/1412`);
+      const data = await response.json();
+      setScore(data.score);
+    } catch (error) {
+      console.error("Error fetching score:", error);
     }
   };
 
@@ -57,7 +68,6 @@ function App() {
       }
     };
 
-
     chrome.runtime.onMessage.addListener(messageListener);
 
     // Request active tab info on first load
@@ -68,13 +78,11 @@ function App() {
     };
   }, []);
 
-
   useEffect(() => {
     if (activeTab.url) {
       const extractedProductName = extractProductInfo(activeTab.url);
       if (extractedProductName) {
-        setProduct({name :extractedProductName});
-        console.log(product.name);
+        fetchScore(extractedProductName);
       }
     }
   }, [activeTab.url]);
@@ -89,11 +97,7 @@ function App() {
       </h2>
       {product.name && (
         <div>
-          <p>I am a fish.
-          See me swim.
-          I am the water.
-          Be the water.
-          Be everything.</p>
+          <SentimentWheel percentage={score}/>
         </div>
       )}
     </div>

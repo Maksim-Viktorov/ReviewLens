@@ -7,6 +7,7 @@ npm install
 npm i -D vite-plugin-static-copy
 npm install react-bootstrap bootstrap
 npm install pnpm
+pnpm i react-circular-progressbar
 ```
 ## 2. Create extension
 ```
