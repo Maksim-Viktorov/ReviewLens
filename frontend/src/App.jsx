@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+/* eslint-disable no-undef */
+import { useEffect, useState } from "react";
 import './App.css';
 import Image from 'react-bootstrap/Image';
 import DellLogo from "./assets/dell-technologies-logo.svg";
@@ -78,6 +79,9 @@ function App() {
       }
     }
   }, [activeTab.url]);
+
+  
+  
 
   return (
     <div className="container">
