@@ -1,16 +1,24 @@
-import React, { useEffect, useState } from "react";
+/* eslint-disable no-undef */
+import { useEffect, useState } from "react";
 import './App.css';
 import Image from 'react-bootstrap/Image';
 import DellLogo from "./assets/dell-technologies-logo.svg";
+import AuthServiceReviews from "./AuthServiceReviews";
+import { Loading } from "./components/Loading";
 import SentimentWheel from "./components/SentimentWheel";
 
 function App() {
   const [activeTab, setActiveTab] = useState({ url: "", title: "" });
   const [product, setProduct] = useState({name: "", id: ""});
+  const [loading, setLoading] = useState(false)
+  const [productFound, setProductFound] = useState(false)
+
   const [score, setScore] = useState(0);
 
   const extractProductInfo = (url) => {
     try {
+      setProductFound(false)
+      setLoading(true)
       console.log(url)
       const urlObj = new URL(url);
       const pathSegments = urlObj.pathname.split('/').filter(Boolean); // Remove empty segments
@@ -20,6 +28,7 @@ function App() {
 
       console.log(index);
       if (index > 0) {
+        setProductFound(true)
           let productNameSegment = pathSegments[index - 1]; // Product name is the segment before "apd" or "spd"
           let realProductName = productNameSegment === "pdp"? pathSegments[index + 1]:  productNameSegment;
 
@@ -29,7 +38,10 @@ function App() {
               .toUpperCase(); 
           
           let productId = pathSegments[index + 1];
+          setLoading(false)
           setProduct({name: finalProductName, id: productId});
+          
+          //console.log(productName, pathSegments[index + 1]);
           return finalProductName; // Return the product name
       }
 
@@ -87,11 +99,30 @@ function App() {
     }
   }, [activeTab.url]);
 
+  useEffect(() => {
+    const fetchProductInfo = async () => {
+      if (!product.id) return; // Ensure product id exists
+      try {
+          const response = await AuthServiceReviews.getProductInfo(product.id);
+          console.log(response.data);
+      } catch (error) {
+          console.error("Error fetching data:", error);
+      }
+  };
+
+  fetchProductInfo();
+
+  }, [product.id]);
+
+  
+
   return (
     <div className="container">
       <header>
         <Image id ="dellLogo" src = {DellLogo} className="logo"/>
       </header>
+      {loading ? <><Loading text={productFound?"Analysing Product" :"Select a Product"} speed={productFound?-2:-5}/> </>: 
+      <>
       <h2>
         {product.name || "No product detected"}
       </h2>
@@ -100,6 +131,7 @@ function App() {
           <SentimentWheel percentage={score}/>
         </div>
       )}
+      </> }
     </div>
   );
 }
