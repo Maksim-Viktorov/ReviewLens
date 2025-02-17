@@ -14,6 +14,8 @@ function App() {
   const [productFound, setProductFound] = useState(false)
 
   const [score, setScore] = useState(0);
+  const [features, setFeatures] = useState({});
+  const [confScore, setConfScore] = useState(0);
 
   const extractProductInfo = (url) => {
     try {
@@ -26,7 +28,7 @@ function App() {
       // Find the index of "apd" or "spd"
       const index = pathSegments.findIndex(seg => seg === "apd" || seg === "spd");
 
-      console.log(index);
+      //console.log(index);
       if (index > 0) {
         setProductFound(true)
           let productNameSegment = pathSegments[index - 1]; // Product name is the segment before "apd" or "spd"
@@ -42,7 +44,7 @@ function App() {
           setProduct({name: finalProductName, id: productId});
           
           //console.log(productName, pathSegments[index + 1]);
-          return finalProductName; // Return the product name
+          // return finalProductName; // Return the product name
       }
 
       return null; // Return null if "apd" or "spd" not found
@@ -50,16 +52,6 @@ function App() {
     } catch (error) {
         console.error("Invalid URL:", error);
         return null;
-    }
-  };
-
-  const fetchScore = async (productName) => {
-    try {
-      const response = await fetch(`http://localhost:8000/api/review/test/1412`);
-      const data = await response.json();
-      setScore(data.score);
-    } catch (error) {
-      console.error("Error fetching score:", error);
     }
   };
 
@@ -94,7 +86,8 @@ function App() {
     if (activeTab.url) {
       const extractedProductName = extractProductInfo(activeTab.url);
       if (extractedProductName) {
-        fetchScore(extractedProductName);
+        setProduct({name :extractedProductName});
+        console.log(product.name);
       }
     }
   }, [activeTab.url]);
@@ -105,6 +98,9 @@ function App() {
       try {
           const response = await AuthServiceReviews.getProductInfo(product.id);
           console.log(response.data);
+          setScore(response.data.score);
+          setFeatures(response.data.features);
+          setConfScore(response.data.confidenceLevel);
       } catch (error) {
           console.error("Error fetching data:", error);
       }
