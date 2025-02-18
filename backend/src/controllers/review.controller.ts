@@ -8,7 +8,7 @@ export class ReviewController extends Controller {
   @Get("{productId}")
   public async getReviews(productId: string): Promise<AnalayzeSentimentResponse> {
 
-    const comments = await ReviewService.getComments(10, 5, productId);
+    const comments = await ReviewService.getComments(25, 3, productId);
     const sentRes = await ReviewService.createSentiment(comments);
 
     return sentRes;

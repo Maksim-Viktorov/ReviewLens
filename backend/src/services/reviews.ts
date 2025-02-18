@@ -78,6 +78,7 @@ class ReviewService {
       }
     }
 
+    console.log(comments.length)
     const weightedScore = (pos * 1 + neg * -1) / comments.length;
     return {
       score: (weightedScore + 1) * 50,
