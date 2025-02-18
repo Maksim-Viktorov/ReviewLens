@@ -75,6 +75,7 @@ function App() {
       setConfScore(0);
       setLoadingData(false);
       setProductFound(false);
+      setIsExpanded(false);
     };
 
     chrome.tabs?.onActivated.addListener(handleTabChange);
@@ -83,7 +84,7 @@ function App() {
       chrome.tabs?.onActivated.removeListener(handleTabChange);
     };
   }, []);
-  
+
   useEffect(() => {
     // Function to request the current active tab
     const requestActiveTab = () => {
