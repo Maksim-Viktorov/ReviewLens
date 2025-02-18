@@ -3,18 +3,18 @@ import PropTypes from "prop-types";
 import Check from "../assets/alert-check-cir.svg";
 import Cross from "../assets/close-cir.svg";
 
-import './List.css';
+import '../styles/List.css';
 
 const FeatureList = ({ likedFeatures, dislikedFeatures}) => {
     return(
         <div className='features'>
             {likedFeatures.map((LikedFeature, index) => (
-                <span key={index} className='likedFeature'>
+                <span key={index} className='likedFeature' style={{ height: LikedFeature.length > 10 ? 'auto' : '26px' }}>
                     <Image className = 'icon' src={Check} alt = 'check icon'/>{LikedFeature}
                 </span>
             ))}
             {dislikedFeatures.map((DislikedFeature, index) => (
-                <span key={index} className='dislikedFeature'>
+                <span key={index} className='dislikedFeature' style={{ height: DislikedFeature.length > 10 ? 'auto' : '26px' }} >
                     <Image className = 'icon' src={Cross} alt = 'cross icon'/>{DislikedFeature}
                 </span>
             ))}

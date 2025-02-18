@@ -1,4 +1,4 @@
-import './Score.css';
+import '../styles/Score.css';
 import PropTypes from "prop-types";
 
 const ConfidenceScore = ({Score}) => {

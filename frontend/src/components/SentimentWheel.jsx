@@ -1,9 +1,12 @@
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
+import '../styles/Wheel.css';
 
 const SentimentWheel = ({percentage}) => {
     return (
-        <CircularProgressbar value={percentage} text={`${percentage}%`} />
+        <div className="wheel">
+            <CircularProgressbar value={percentage} text={`${percentage}%`} />
+        </div>
     );
 }
 export default SentimentWheel;

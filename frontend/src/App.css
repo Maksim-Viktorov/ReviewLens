@@ -1,8 +1,13 @@
 #root {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 1rem;
   text-align: center;
+}
+
+h1{
+  font-size: 2.2rem;
+  margin-bottom: 30px;
 }
 
 .logo {
@@ -17,6 +22,50 @@
 }
 .logo.react:hover {
   filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+.features-box {
+  max-height: 100px;  
+  overflow: hidden;   /* Hide overflow content */
+  padding: 10px;
+  box-sizing: border-box;
+  margin: 10px;
+  transition: max-height 0.3s ease-out; /* Smooth transition */
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.features-box.expanded {
+  max-height: 1000px; /* When expanded, allow enough height for content */
+  overflow: visible;  
+}
+
+.expand-icon {
+  width: 14px;
+  height: auto;
+}
+
+.expand-button{
+  margin-top: 10px;
+  background: none;
+  cursor: pointer;
+}
+
+.expand:focus {
+  outline: none; 
+}
+
+.expand-box {
+  display: flex; 
+  align-items: center; 
+  gap: 2px; 
+}
+
+.expand-text {
+  font-size: 14px; 
+  font-weight: bold; 
 }
 
 @keyframes logo-spin {
