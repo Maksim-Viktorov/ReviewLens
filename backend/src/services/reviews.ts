@@ -80,9 +80,10 @@ class ReviewService {
 
     console.log(comments.length)
     const weightedScore = (pos * 1 + neg * -1) / comments.length;
+    const confScore = comments.length >= 100 ? 100 : comments.length;
     return {
       score: (weightedScore + 1) * 50,
-      confidenceLevel: comments.length / 100,
+      confidenceLevel: confScore,
       features: features
     };
   };
