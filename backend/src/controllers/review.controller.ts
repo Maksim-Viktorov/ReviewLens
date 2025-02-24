@@ -10,6 +10,8 @@ export class ReviewController extends Controller {
 
     const comments = await ReviewService.getComments(25, 3, productId);
     const sentRes = await ReviewService.createSentiment(comments);
+    if (sentRes.features)
+      sentRes.features = await ReviewService.filterFeatures(sentRes.features);
 
     return sentRes;
     

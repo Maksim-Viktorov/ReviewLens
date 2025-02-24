@@ -104,6 +104,28 @@ class ReviewService {
       }
     }
   }
+
+  static filterFeatures = async (features: ReviewFeatures): Promise<ReviewFeatures> => {
+    let filteredFeatures: ReviewFeatures = {};
+    
+    for (const [key, value] of Object.entries(features)) {
+      if (await ReviewService.isRelevantString(key) && 
+            !filteredFeatures[key.toLowerCase()]) {
+        filteredFeatures[key.toLowerCase()] = value;
+      }
+    }
+
+    return filteredFeatures;
+  }
+
+  private static isRelevantString = async (inputString: string): Promise<boolean> => {
+    const fireList = [
+      "dell", "device", "machine", "laptop",
+      "computer", "pc", "staff", "features",
+    ];
+
+    return !fireList.includes(inputString.toLowerCase());
+  }
 }
 
 export default ReviewService;
