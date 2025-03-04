@@ -1,0 +1,42 @@
+.features {
+    display: flex; /* Change from grid to flex */
+    flex-wrap: wrap; /* Allow items to wrap to next line */
+    gap: 8px;
+    width: 100%;
+    margin: 18px 10px 10px;
+}
+
+.likedFeature, .dislikedFeature {
+    display: flex;
+    align-items: center;  /* Center text vertically */
+    justify-content: flex-start;  /* Align text to the left */
+    border-radius: 16px;
+    font-size: 14px;
+    padding: 8px 12px;  /* Add padding for better spacing */
+    word-wrap: break-word;
+    box-sizing: border-box;
+    font-weight: bold;
+    transition: all 0.3s ease;  /* Smooth transition for hover effects */
+}
+
+.likedFeature{
+    background-color: #436F00;
+    color: #E9F5CE;
+}
+
+.dislikedFeature{
+    background-color: #BB2A33;
+    color: #FFECEE; 
+}
+
+.likedFeature:hover, .dislikedFeature:hover {
+    transform: translateY(-4px);  /* Subtle hover effect */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);  /* Hover shadow for depth */
+}
+
+.icon{
+    width: 12px; 
+    height: 12px;
+    margin-right: 5px;
+    padding: 5px;
+}
