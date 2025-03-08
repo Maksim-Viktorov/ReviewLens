@@ -11,7 +11,7 @@ app.use(express.json());
 const connectDb = async () => {
   try {
     await mongoose.connect(
-      "mongodb+srv://tobinfi:Steinbeck1359%3F@practicedb.zz9n7.mongodb.net/Node-API?retryWrites=true&w=majority&appName=PracticeDB",
+      "mongodb+srv://SwengGroup16:Monday$1@reviewlenscluster.61w55.mongodb.net/Review-Lens?retryWrites=true&w=majority&appName=ReviewLensCluster",
       { serverSelectionTimeoutMS: 30000 }
     );
     console.log("Connection succesful");
