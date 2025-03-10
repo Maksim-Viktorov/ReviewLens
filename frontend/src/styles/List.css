@@ -10,7 +10,7 @@
     display: flex;
     align-items: center;  /* Center text vertically */
     justify-content: flex-start;  /* Align text to the left */
-    border-radius: 16px;
+    border-radius: 1cm;
     font-size: 14px;
     padding: 8px 12px;  /* Add padding for better spacing */
     word-wrap: break-word;

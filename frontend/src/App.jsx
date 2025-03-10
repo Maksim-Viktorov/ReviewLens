@@ -11,6 +11,7 @@ import ConfidenceScore from "./components/Score";
 import AuthServiceReviews from "./AuthServiceReviews";
 import { Loading } from "./components/Loading";
 import SentimentWheel from "./components/SentimentWheel";
+import SustainabilityTabs from "./components/Tabs";
 
 function App() {
   const [activeTab, setActiveTab] = useState({ url: "", title: "" });
@@ -177,6 +178,7 @@ function App() {
                 <div className="expand-text">Show More</div>
               </div>)}
           </button>
+          <SustainabilityTabs/>
         </div>
       )}
       {loadingData && (
