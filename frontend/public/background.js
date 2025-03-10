@@ -46,3 +46,17 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
     sendActiveTabInfo();
   }
 });
+
+var productInfo = {};
+
+chrome.runtime.onMessageExternal.addListener((message) => {
+  if (message.type === "setProductInfo") {
+    productInfo = message;
+  }
+});
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === "getProductInfo") {
+    sendResponse(productInfo);
+  }
+});
