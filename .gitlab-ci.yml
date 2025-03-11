@@ -9,22 +9,18 @@ stages:
 variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: ""
-  
-  # Space optimization strategies
   GIT_DEPTH: 1
   GIT_STRATEGY: fetch
   GIT_CLEAN_FLAGS: -ffdx
   FF_USE_FASTZIP: "true"
   ARTIFACT_COMPRESSION_LEVEL: "fastest"
 
-# More efficient cache configuration
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
     - .pnpm-store/
   policy: pull-push
 
-# Install dependencies
 install_dependencies:
   stage: setup
   image: node:18-alpine
@@ -33,6 +29,7 @@ install_dependencies:
     - pnpm config set store-dir .pnpm-store
     - cd backend && npm install --frozen-lockfile
     - cd ../frontend && pnpm install --frozen-lockfile
+    - pnpm store prune
   artifacts:
     paths:
       - backend/node_modules/
@@ -98,16 +95,10 @@ build_backend:
     NODE_ENV: production
   dependencies: []
   before_script:
-    - docker system prune -f
+    - docker system prune -af
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - >
-      docker build 
-      --no-cache 
-      --build-arg NODE_ENV=production
-      -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA 
-      -t $CI_REGISTRY_IMAGE/backend:latest 
-      ./backend
+    - docker build --no-cache --build-arg NODE_ENV=production -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA -t $CI_REGISTRY_IMAGE/backend:latest ./backend
     - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
     - docker push $CI_REGISTRY_IMAGE/backend:latest
     - docker image rm $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
