@@ -1,4 +1,5 @@
 # .gitlab-ci.yml
+
 stages:
   - setup
   - test
@@ -8,15 +9,20 @@ stages:
 variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: ""
-  NODE_ENV: development
+  
+  # Space optimization strategies
+  GIT_DEPTH: 1
+  GIT_STRATEGY: fetch
+  GIT_CLEAN_FLAGS: -ffdx
+  FF_USE_FASTZIP: "true"
+  ARTIFACT_COMPRESSION_LEVEL: "fastest"
 
-# Cache dependencies between jobs
+# More efficient cache configuration
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
-    - node_modules/
-    - frontend/node_modules/
-    - backend/node_modules/
+    - .pnpm-store/
+  policy: pull-push
 
 # Install dependencies
 install_dependencies:
@@ -24,49 +30,63 @@ install_dependencies:
   image: node:18-alpine
   script:
     - npm install -g pnpm
-    - cd backend && npm install
-    - cd ../frontend && pnpm install
+    - pnpm config set store-dir .pnpm-store
+    - cd backend && npm install --frozen-lockfile
+    - cd ../frontend && pnpm install --frozen-lockfile
   artifacts:
     paths:
       - backend/node_modules/
       - frontend/node_modules/
+    expire_in: 1 day
 
 # Lint code
 lint_code:
   stage: test
   image: node:18-alpine
+  variables:
+    NODE_ENV: test
   dependencies:
     - install_dependencies
   script:
     - cd backend && npm lint
     - cd ../frontend && pnpm lint
+  after_script:
+    - find . -name "*.log" -delete
 
 # Run backend tests
 #test_backend:
 #  stage: test
-# image: node:18-alpine
+#  image: node:18-alpine
 #  services:
-#    - mongo:6.0
+#    - name: mongo:6.0-focal
+#      command: ["--nojournal", "--smallfiles"]
 #  variables:
-#    NODE_ENV: test  # Override for testing
+#    NODE_ENV: test
 #    MONGODB_URI: mongodb://mongo:27017/test_db
 #  dependencies:
 #    - install_dependencies
 #  script:
 #    - cd backend
 #    - npm test
+#  after_script:
+#    - find . -type d -name "coverage" -exec rm -rf {} +
+#    - find . -name "*.log" -delete
 
 # Run frontend tests
-#test_frontend:
+# test_frontend:
 #  stage: test
 #  image: node:18-alpine
 #  variables:
-#    NODE_ENV: test  # Override for testing
+#    NODE_ENV: test
+#    CI: "true"
 #  dependencies:
 #    - install_dependencies
 #  script:
 #    - cd frontend
 #    - pnpm test
+#  after_script:
+#    - find . -type d -name "coverage" -exec rm -rf {} +
+#    - find . -name "*.log" -delete
 
 # Build backend
 build_backend:
@@ -74,14 +94,24 @@ build_backend:
   image: docker:20.10.16
   services:
     - docker:20.10.16-dind
-  dependencies: []
   variables:
-    NODE_ENV: production  # Set production for build
+    NODE_ENV: production
+  dependencies: []
+  before_script:
+    - docker system prune -f
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA -t $CI_REGISTRY_IMAGE/backend:latest ./backend
+    - >
+      docker build 
+      --no-cache 
+      --build-arg NODE_ENV=production
+      -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA 
+      -t $CI_REGISTRY_IMAGE/backend:latest 
+      ./backend
     - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
     - docker push $CI_REGISTRY_IMAGE/backend:latest
+    - docker image rm $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+    - docker image rm $CI_REGISTRY_IMAGE/backend:latest
   only:
     - main
 
@@ -91,14 +121,24 @@ build_frontend:
   image: docker:20.10.16
   services:
     - docker:20.10.16-dind
-  dependencies: []
   variables:
-    NODE_ENV: production  # Set production for build
+    NODE_ENV: production
+  dependencies: []
+  before_script:
+    - docker system prune -f
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA -t $CI_REGISTRY_IMAGE/frontend:latest ./frontend
+    - >
+      docker build 
+      --no-cache 
+      --build-arg NODE_ENV=production
+      -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA 
+      -t $CI_REGISTRY_IMAGE/frontend:latest 
+      ./frontend
     - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
     - docker push $CI_REGISTRY_IMAGE/frontend:latest
+    - docker image rm $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
+    - docker image rm $CI_REGISTRY_IMAGE/frontend:latest
   only:
     - main
 
@@ -106,6 +146,7 @@ build_frontend:
 deploy_staging:
   stage: deploy
   image: alpine:latest
+  dependencies: []
   before_script:
     - apk add --no-cache openssh-client
     - eval $(ssh-agent -s)
@@ -113,7 +154,7 @@ deploy_staging:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
   script:
-    - ssh -o StrictHostKeyChecking=no $STAGING_SERVER_USER@$STAGING_SERVER_IP "cd /path/to/deployment && docker-compose pull && docker-compose up -d"
+    - ssh -o StrictHostKeyChecking=no $STAGING_SERVER_USER@$STAGING_SERVER_IP "cd /path/to/deployment && docker system prune -f && docker-compose pull && docker-compose up -d"
   environment:
     name: staging
   only:
@@ -123,6 +164,7 @@ deploy_staging:
 deploy_production:
   stage: deploy
   image: alpine:latest
+  dependencies: []
   before_script:
     - apk add --no-cache openssh-client
     - eval $(ssh-agent -s)
@@ -130,7 +172,7 @@ deploy_production:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
   script:
-    - ssh -o StrictHostKeyChecking=no $PRODUCTION_SERVER_USER@$PRODUCTION_SERVER_IP "cd /path/to/deployment && docker-compose pull && docker-compose up -d"
+    - ssh -o StrictHostKeyChecking=no $PRODUCTION_SERVER_USER@$PRODUCTION_SERVER_IP "cd /path/to/deployment && docker system prune -f && docker-compose pull && docker-compose up -d"
   environment:
     name: production
   when: manual
