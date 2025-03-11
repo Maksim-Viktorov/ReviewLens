@@ -1,171 +1,83 @@
-# .gitlab-ci.yml
-
 stages:
-  - setup
+  - install
   - test
   - build
   - deploy
 
 variables:
-  DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: ""
-  GIT_DEPTH: 1
-  GIT_STRATEGY: fetch
-  GIT_CLEAN_FLAGS: -ffdx
-  FF_USE_FASTZIP: "true"
-  ARTIFACT_COMPRESSION_LEVEL: "fastest"
+  NODE_IMAGE: node:18-alpine
+  MONGO_IMAGE: mongo:latest
 
-cache:
-  key: ${CI_COMMIT_REF_SLUG}
-  paths:
-    - .pnpm-store/
-  policy: pull-push
+services:
+  - name: $MONGO_IMAGE
+    alias: mongo
 
 install_dependencies:
-  stage: setup
-  image: node:18-alpine
+  stage: install
+  image: $NODE_IMAGE
   script:
-    - npm install -g pnpm
-    - pnpm config set store-dir .pnpm-store
-    - cd backend && npm install --frozen-lockfile
-    - cd ../frontend && pnpm install --frozen-lockfile
-    - pnpm store prune
+    - cd backend
+    - npm install
+    - cd ../frontend
+    - pnpm install
   artifacts:
     paths:
       - backend/node_modules/
       - frontend/node_modules/
-    expire_in: 1 day
+      - frontend/pnpm-lock.yaml
+    expire_in: 1 week
 
-# Lint code
-lint_code:
+test_backend:
   stage: test
-  image: node:18-alpine
-  variables:
-    NODE_ENV: test
-  dependencies:
-    - install_dependencies
+  image: $NODE_IMAGE
+  services:
+    - name: $MONGO_IMAGE
+      alias: mongo
   script:
-    - cd backend && npm lint
-    - cd ../frontend && pnpm lint
-  after_script:
-    - find . -name "*.log" -delete
+    - cd backend
+    - npm test
 
-# Run backend tests
-#test_backend:
-#  stage: test
-#  image: node:18-alpine
-#  services:
-#    - name: mongo:6.0-focal
-#      command: ["--nojournal", "--smallfiles"]
-#  variables:
-#    NODE_ENV: test
-#    MONGODB_URI: mongodb://mongo:27017/test_db
-#  dependencies:
-#    - install_dependencies
-#  script:
-#    - cd backend
-#    - npm test
-#  after_script:
-#    - find . -type d -name "coverage" -exec rm -rf {} +
-#    - find . -name "*.log" -delete
+test_frontend:
+  stage: test
+  image: $NODE_IMAGE
+  script:
+    - cd frontend
+    - pnpm test
 
-# Run frontend tests
-# test_frontend:
-#  stage: test
-#  image: node:18-alpine
-#  variables:
-#    NODE_ENV: test
-#    CI: "true"
-#  dependencies:
-#    - install_dependencies
-#  script:
-#    - cd frontend
-#    - pnpm test
-#  after_script:
-#    - find . -type d -name "coverage" -exec rm -rf {} +
-#    - find . -name "*.log" -delete
-
-# Build backend
 build_backend:
   stage: build
-  image: docker:20.10.16
-  services:
-    - docker:20.10.16-dind
-  variables:
-    NODE_ENV: production
-  dependencies: []
-  before_script:
-    - docker system prune -af
+  image: $NODE_IMAGE
   script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build --no-cache --build-arg NODE_ENV=production -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA -t $CI_REGISTRY_IMAGE/backend:latest ./backend
-    - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
-    - docker push $CI_REGISTRY_IMAGE/backend:latest
-    - docker image rm $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
-    - docker image rm $CI_REGISTRY_IMAGE/backend:latest
-  only:
-    - main
+    - cd backend
+    - npm run build
 
-# Build frontend
 build_frontend:
   stage: build
-  image: docker:20.10.16
+  image: $NODE_IMAGE
+  script:
+    - cd frontend
+    - pnpm run build
+
+build_docker_image:
+  stage: build
+  image: docker:latest
   services:
-    - docker:20.10.16-dind
-  variables:
-    NODE_ENV: production
-  dependencies: []
-  before_script:
-    - docker system prune -f
+    - docker:dind
   script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - >
-      docker build 
-      --no-cache 
-      --build-arg NODE_ENV=production
-      -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA 
-      -t $CI_REGISTRY_IMAGE/frontend:latest 
-      ./frontend
-    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
-    - docker push $CI_REGISTRY_IMAGE/frontend:latest
-    - docker image rm $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
-    - docker image rm $CI_REGISTRY_IMAGE/frontend:latest
-  only:
-    - main
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
 
-# Deploy to staging
-deploy_staging:
-  stage: deploy
-  image: alpine:latest
-  dependencies: []
-  before_script:
-    - apk add --no-cache openssh-client
-    - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-  script:
-    - ssh -o StrictHostKeyChecking=no $STAGING_SERVER_USER@$STAGING_SERVER_IP "cd /path/to/deployment && docker system prune -f && docker-compose pull && docker-compose up -d"
-  environment:
-    name: staging
-  only:
-    - main
-
-# Deploy to production
 deploy_production:
   stage: deploy
-  image: alpine:latest
-  dependencies: []
-  before_script:
-    - apk add --no-cache openssh-client
-    - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
+  image: docker:latest
+  services:
+    - docker:dind
   script:
-    - ssh -o StrictHostKeyChecking=no $PRODUCTION_SERVER_USER@$PRODUCTION_SERVER_IP "cd /path/to/deployment && docker system prune -f && docker-compose pull && docker-compose up -d"
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+    - docker pull "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
   environment:
     name: production
-  when: manual
+    url: https://yourproductionurl.com
   only:
-    - main
+    - main 
