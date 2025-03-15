@@ -1,5 +1,6 @@
 import express from "express";
 import mongoose from "mongoose";
+
 import productRoutes from "./routes/product.routes";
 
 const app = express();

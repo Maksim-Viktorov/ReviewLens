@@ -1,4 +1,5 @@
 import express from "express";
+
 import {  //imported controllers
   getAllProducts, getProductById, addProduct, updateProduct, deleteProduct,
 } from "../controllers/product.controller";
