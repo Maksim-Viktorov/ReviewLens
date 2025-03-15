@@ -16,8 +16,10 @@ install_dependencies:
   stage: install
   image: $NODE_IMAGE
   script:
+    - echo "Installing dependecies Backend..."
     - cd backend
     - npm install
+    - echo "Installing dependecies Frontend..."
     - cd ../frontend
     - pnpm install
   artifacts:
