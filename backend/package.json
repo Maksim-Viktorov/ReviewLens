@@ -21,6 +21,11 @@
     "tsoa": "^6.6.0"
   },
   "devDependencies": {
-    "@types/express": "^5.0.0"
+    "@eslint/js": "^9.22.0",
+    "@types/express": "^5.0.0",
+    "eslint": "^9.22.0",
+    "eslint-plugin-react": "^7.37.4",
+    "globals": "^16.0.0",
+    "typescript-eslint": "^8.26.1"
   }
 }
