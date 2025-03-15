@@ -1,28 +1,91 @@
-image: ubuntu:latest  # Use Ubuntu as the base image
-
 stages:
+  - install
+  - lint
   - build
-  - test
-  - deploy
 
-# Build Stage
-build-job:
+variables:
+  NODE_IMAGE: node:18-alpine
+
+install_dependencies:
+  stage: install
+  image: $NODE_IMAGE
+  script:
+    - echo "Installing dependencies for Backend..."
+    - cd backend
+    - npm install
+    - echo "Installing PNPM..."
+    - npm install -g pnpm  
+    - echo "Installing dependencies for Frontend..."
+    - cd ../frontend
+    - pnpm install
+  artifacts:
+    paths:
+      - frontend/pnpm-lock.yaml
+    expire_in: 1 week
+
+lint_backend:
+  stage: lint
+  image: $NODE_IMAGE
+  script:
+    - cd backend
+    - npm run lint
+
+lint_frontend:
+  stage: lint
+  image: $NODE_IMAGE
+  script:
+    - cd frontend
+    - pnpm run lint
+
+build_backend:
   stage: build
+  image: $NODE_IMAGE
   script:
-    - echo "Starting build process..."
-    - apt update && apt install -y curl
-    - echo "Build complete!"
+    - cd backend
+    - npm run build
 
-# Test Stage
-test-job:
-  stage: test
+build_frontend:
+  stage: build
+  image: $NODE_IMAGE
   script:
-    - echo "Running tests..."
-    - echo "Tests passed!"
+    - cd frontend
+    - pnpm run build
 
-# Deploy Stage
-deploy-job:
-  stage: deploy
-  script:
-    - echo "Deploying application..."
-    - echo "Deployment successful!"
+# Commented out sections for future implementation
+# test_backend:
+#   stage: test
+#   image: $NODE_IMAGE
+#   script:
+#     - cd backend
+#     - npm test
+
+# test_frontend:
+#   stage: test
+#   image: $NODE_IMAGE
+#   script:
+#     - cd frontend
+#     - pnpm test
+
+# build_docker_image:
+#   stage: build
+#   image: docker:latest
+#   services:
+#     - docker:dind
+#   script:
+#     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+#     - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
+#     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+
+# deploy_production:
+#   stage: deploy
+#   image: docker:latest
+#   services:
+#     - docker:dind
+#   script:
+#     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+#     - docker pull "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+#   environment:
+#     name: production
+#     url: https://yourproductionurl.com
+#   only:
+#     - main

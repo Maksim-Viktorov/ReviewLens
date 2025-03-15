@@ -6,7 +6,8 @@
   "author": "SwEng16",
   "scripts": {
     "build": "tsoa spec-and-routes && tsc && tsc-alias",
-    "start": "node --env-file=.env build/index.js"
+    "start": "node --env-file=.env build/index.js",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@azure/ai-text-analytics": "^5.1.0",

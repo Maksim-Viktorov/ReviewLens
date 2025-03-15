@@ -3,15 +3,12 @@
 ## 1. Install npm packages
 ```
 cd frontend
-npm install
-npm i -D vite-plugin-static-copy
-npm install react-bootstrap bootstrap
-npm install pnpm
-pnpm i react-circular-progressbar
+pnpm install (or "npm install" if pnpm doesn't work)
 ```
 ## 2. Create extension
 ```
-pnpm run build -> creates dist folder
+pnpm run build -> creates dist folder (or "npm run build" if pnpm doesn't work)
+pnpm install any packages that weren't installed with the previous commands
 open Chrome
 go to chrome://extensions/
 toggle developer mode
