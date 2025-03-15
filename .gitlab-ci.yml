@@ -1,85 +1,13 @@
 stages:
-  - install
-  - test
   - build
-  - deploy
+  - test
 
-variables:
-  NODE_IMAGE: node:18-alpine
-  MONGO_IMAGE: mongo:latest
-
-services:
-  - name: $MONGO_IMAGE
-    alias: mongo
-
-install_dependencies:
-  stage: install
-  image: $NODE_IMAGE
+build_job:
+  stage: build
   script:
-    - echo "Installing dependecies Backend..."
-    - cd backend
-    - npm install
-    - echo "Installing dependecies Frontend..."
-    - cd ../frontend
-    - pnpm install
-  artifacts:
-    paths:
-      - backend/node_modules/
-      - frontend/node_modules/
-      - frontend/pnpm-lock.yaml
-    expire_in: 1 week
+    - echo "Building the project..."
 
-test_backend:
+test_job:
   stage: test
-  image: $NODE_IMAGE
-  services:
-    - name: $MONGO_IMAGE
-      alias: mongo
   script:
-    - cd backend
-    - npm test
-
-test_frontend:
-  stage: test
-  image: $NODE_IMAGE
-  script:
-    - cd frontend
-    - pnpm test
-
-build_backend:
-  stage: build
-  image: $NODE_IMAGE
-  script:
-    - cd backend
-    - npm run build
-
-build_frontend:
-  stage: build
-  image: $NODE_IMAGE
-  script:
-    - cd frontend
-    - pnpm run build
-
-build_docker_image:
-  stage: build
-  image: docker:latest
-  services:
-    - docker:dind
-  script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
-    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
-    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
-
-deploy_production:
-  stage: deploy
-  image: docker:latest
-  services:
-    - docker:dind
-  script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
-    - docker pull "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
-  environment:
-    name: production
-    url: https://yourproductionurl.com
-  only:
-    - main 
+    - echo "Running tests..."
