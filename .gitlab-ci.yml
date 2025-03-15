@@ -22,10 +22,19 @@ install_dependencies:
     paths:
       - frontend/pnpm-lock.yaml
     expire_in: 1 week
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - backend/node_modules/
+      - frontend/node_modules/
 
 lint_backend:
   stage: lint
   image: $NODE_IMAGE
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - backend/node_modules/
   script:
     - cd backend
     - npm run lint
@@ -33,6 +42,10 @@ lint_backend:
 lint_frontend:
   stage: lint
   image: $NODE_IMAGE
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - frontend/node_modules/
   script:
     - cd frontend
     - npm install -g pnpm
@@ -41,6 +54,10 @@ lint_frontend:
 build_backend:
   stage: build
   image: $NODE_IMAGE
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - backend/node_modules/
   script:
     - cd backend
     - npm run build
@@ -48,6 +65,10 @@ build_backend:
 build_frontend:
   stage: build
   image: $NODE_IMAGE
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - frontend/node_modules/
   script:
     - cd frontend
     - npm install -g pnpm
