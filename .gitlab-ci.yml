@@ -48,8 +48,7 @@ lint_frontend:
       - frontend/node_modules/
   script:
     - cd frontend
-    - npm install -g pnpm
-    - pnpm run lint
+    - npm run lint
 
 build_backend:
   stage: build
