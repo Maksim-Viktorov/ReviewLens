@@ -13,11 +13,9 @@ install_dependencies:
     - echo "Installing dependencies for Backend..."
     - cd backend
     - npm install
-    - echo "Installing PNPM..."
-    - npm install -g pnpm  
     - echo "Installing dependencies for Frontend..."
     - cd ../frontend
-    - pnpm install
+    - npm install
   artifacts:
     paths:
       - frontend/pnpm-lock.yaml
