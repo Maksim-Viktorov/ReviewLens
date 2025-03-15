@@ -79,4 +79,5 @@ build_frontend:
     - cd frontend
     - npm install -g pnpm
     - export PATH="$PATH:$(pwd)/node_modules/.bin"
+    - pnpm add prop-types
     - pnpm run build
