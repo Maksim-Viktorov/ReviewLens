@@ -12,6 +12,7 @@ import AuthServiceReviews from "./AuthServiceReviews";
 import AuthServiceSustainability from "./AuthServiceSustainability";
 import { Loading } from "./components/Loading";
 import SentimentWheel from "./components/SentimentWheel";
+import InfoButton from "./components/InfoButton";
 
 function App() {
   const [activeTab, setActiveTab] = useState({ url: "", title: "" });
@@ -180,8 +181,13 @@ function App() {
       </h1>
       {!loadingData && (
         <div className="sentiment-components">
-          <SentimentWheel percentage={Math.round(score)}/>
-          <ConfidenceScore Score={confScore}/>
+          <div className="wheel-container">
+            <SentimentWheel percentage={Math.round(score)} />
+            <div className="info-button-wrapper">
+              <InfoButton />
+            </div>
+          </div>
+          <ConfidenceScore Score={confScore} />
           <div className={`features-box ${isExpanded ? 'expanded' : ''}`}>
               <FeatureList likedFeatures={posFeatures} dislikedFeatures={negFeatures} />
           </div>
