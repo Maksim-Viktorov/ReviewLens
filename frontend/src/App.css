@@ -68,6 +68,25 @@ h1{
   font-weight: bold; 
 }
 
+.sentiment-components {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.wheel-container {
+  position: relative;
+  display: inline-block;
+}
+
+.info-button-wrapper {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(50%, -50%);
+  z-index: 10;
+}
+
 @keyframes logo-spin {
   from {
     transform: rotate(0deg);
