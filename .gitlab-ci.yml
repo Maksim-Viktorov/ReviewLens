@@ -35,6 +35,7 @@ lint_frontend:
   image: $NODE_IMAGE
   script:
     - cd frontend
+    - npm install -g pnpm
     - pnpm run lint
 
 build_backend:
@@ -49,6 +50,7 @@ build_frontend:
   image: $NODE_IMAGE
   script:
     - cd frontend
+    - npm install -g pnpm
     - pnpm run build
 
 # Commented out sections for future implementation
