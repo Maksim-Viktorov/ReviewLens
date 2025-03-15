@@ -13,9 +13,11 @@ install_dependencies:
     - echo "Installing dependencies for Backend..."
     - cd backend
     - npm install
-    - echo "Installing dependencies for Frontend..."
+    - echo "Installing pnpm..."
     - cd ../frontend
-    - npm install
+    - npm install -g pnpm
+    - echo "Installing dependencies for Frontend..."
+    - pnpm install
   artifacts:
     paths:
       - frontend/pnpm-lock.yaml
@@ -46,7 +48,8 @@ lint_frontend:
       - frontend/node_modules/
   script:
     - cd frontend
-    - npm run lint
+    - npm install -g pnpm
+    - pnpm run lint
 
 build_backend:
   stage: build
