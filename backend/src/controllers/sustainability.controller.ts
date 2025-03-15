@@ -1,5 +1,4 @@
 import { Controller, Get, Queries, Route } from 'tsoa';
-
 import SustainabilityService from '@src/services/sustainability';
 import { SustainabilityScoreResponse } from '@src/interfaces/sustainability';
 import { SustainabilityProductParams } from '@src/interfaces/sustainability';
