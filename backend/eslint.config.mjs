@@ -29,6 +29,7 @@ export default [
       "prefer-const": "warn",
       "@typescript-eslint/explicit-function-return-type": "warn",
       "no-console": ["warn", { allow: ["warn", "error", "info"] }],
+      "@typescript-eslint/no-require-imports": "off",
     },
   },
   // JavaScript files (compiled/build)

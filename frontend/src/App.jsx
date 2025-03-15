@@ -9,6 +9,7 @@ import Down from "./assets/down.svg";
 import FeatureList from "./components/List";
 import ConfidenceScore from "./components/Score";
 import AuthServiceReviews from "./AuthServiceReviews";
+import AuthServiceSustainability from "./AuthServiceSustainability";
 import { Loading } from "./components/Loading";
 import SentimentWheel from "./components/SentimentWheel";
 
@@ -25,6 +26,23 @@ function App() {
   const [posFeatures, setPosFeatures] = useState([]);
   const [negFeatures, setNegFeatures] = useState([]);
   const [confScore, setConfScore] = useState(0);
+
+  const getSustainabilityScore = async () => {
+    const productInfo = await new Promise((resolve, reject) => {
+      chrome.runtime.sendMessage({ type: "getProductInfo" }, (response) => {
+        if (response) {
+          resolve(response);
+        } else {
+          reject("Product info not found");
+        }
+      });
+    });
+    const response = await AuthServiceSustainability.getScore(
+      productInfo.productID, productInfo.params
+    );
+    console.log("Sustainability score:", response.data);
+    return response.data;
+  }
 
   const extractProductInfo = (url) => {
     try {
@@ -106,6 +124,7 @@ function App() {
 
     // Request active tab info on first load
     requestActiveTab();
+    getSustainabilityScore();
 
     return () => {
       chrome.runtime?.onMessage?.removeListener(messageListener);
