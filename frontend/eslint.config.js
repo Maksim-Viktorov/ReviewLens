@@ -13,6 +13,7 @@ export default [
       globals: {
         ...globals.browser, // Browser globals (e.g., window, document)
         chrome: true, // Fix 'chrome is not defined' error
+        Dell: true
       },
       parserOptions: {
         ecmaVersion: 'latest',
