@@ -1,0 +1,38 @@
+.info-button-container {
+    position: relative;
+    display: inline-block;
+  }
+  
+  .info-button {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+  
+  .info-icon {
+    width: 20px; 
+    height: 20px;
+    filter: brightness(0.8);
+  }
+  
+  .info-button:hover .info-icon {
+    filter: brightness(1);
+  }
+
+  .info-box {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #333;
+    color: #fff;
+    border-radius: 4px;
+    padding: 8px;
+    font-size: 14px;
+    width: 200px;
+    text-align: center;
+    margin-top: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+  }
