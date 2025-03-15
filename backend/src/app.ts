@@ -1,6 +1,7 @@
 import express, { json, urlencoded, Response, Request } from 'express';
-import { RegisterRoutes } from './appRoutesTSOA';
 import swaggerUi from 'swagger-ui-express';
+
+import { RegisterRoutes } from './appRoutesTSOA';
 import swaggerJSON from './swagger.json';
 import config from './config';
 

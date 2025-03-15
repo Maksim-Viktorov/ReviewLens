@@ -1,5 +1,4 @@
 import { Controller, Get, Route } from 'tsoa';
-
 import ReviewService from '@src/services/reviews';
 import { AnalayzeSentimentResponse } from '@src/interfaces/reviews';
 

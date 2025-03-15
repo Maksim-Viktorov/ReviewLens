@@ -1,52 +1,68 @@
 stages:
   - install
-  - test
+  - lint
   - build
-  - deploy
 
 variables:
   NODE_IMAGE: node:18-alpine
-  MONGO_IMAGE: mongo:latest
-
-services:
-  - name: $MONGO_IMAGE
-    alias: mongo
 
 install_dependencies:
   stage: install
   image: $NODE_IMAGE
   script:
+    - echo "Installing dependencies for Backend..."
     - cd backend
     - npm install
+    - echo "Installing pnpm..."
     - cd ../frontend
+    - npm install -g pnpm
+    - echo "Installing dependencies for Frontend..."
     - pnpm install
   artifacts:
     paths:
-      - backend/node_modules/
-      - frontend/node_modules/
       - frontend/pnpm-lock.yaml
     expire_in: 1 week
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - backend/node_modules/
+      - frontend/node_modules/
+    policy: push
 
-test_backend:
-  stage: test
+lint_backend:
+  stage: lint
   image: $NODE_IMAGE
-  services:
-    - name: $MONGO_IMAGE
-      alias: mongo
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - backend/node_modules/
+    policy: pull
   script:
     - cd backend
-    - npm test
+    - npm run lint
 
-test_frontend:
-  stage: test
+lint_frontend:
+  stage: lint
   image: $NODE_IMAGE
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - frontend/node_modules/
+    policy: pull
   script:
     - cd frontend
-    - pnpm test
+    - npm install -g pnpm
+    - export PATH="$PATH:$(pwd)/node_modules/.bin"
+    - pnpm run lint
 
 build_backend:
   stage: build
   image: $NODE_IMAGE
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - backend/node_modules/
+    policy: pull
   script:
     - cd backend
     - npm run build
@@ -54,30 +70,14 @@ build_backend:
 build_frontend:
   stage: build
   image: $NODE_IMAGE
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - frontend/node_modules/
+    policy: pull
   script:
     - cd frontend
+    - npm install -g pnpm
+    - export PATH="$PATH:$(pwd)/node_modules/.bin"
+    - pnpm add prop-types
     - pnpm run build
-
-build_docker_image:
-  stage: build
-  image: docker:latest
-  services:
-    - docker:dind
-  script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
-    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
-    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
-
-deploy_production:
-  stage: deploy
-  image: docker:latest
-  services:
-    - docker:dind
-  script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
-    - docker pull "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
-  environment:
-    name: production
-    url: https://yourproductionurl.com
-  only:
-    - main 

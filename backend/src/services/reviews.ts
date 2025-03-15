@@ -4,11 +4,9 @@ import {
   ReviewFeatures,
   ReviewResponse,
 } from '@src/interfaces/reviews';
-
 import axios from 'axios';
 import { faker } from '@faker-js/faker';
 import { TextAnalyticsClient, AzureKeyCredential } from "@azure/ai-text-analytics";
-
 import config from '@src/config';
 import { ReviewComment } from '@src/interfaces/reviews';
 
@@ -69,7 +67,7 @@ class ReviewService {
       }
     }
 
-    let features: ReviewFeatures = {};
+    const features: ReviewFeatures = {};
     for (let i = 0; i < results.length; i++) {
       for (let j = 0; j < results[i].sentences.length; j++) {
         for (let k = 0; k < results[i].sentences[j].opinions.length; k++) {
@@ -90,7 +88,7 @@ class ReviewService {
 
   static createTestSentiment = async (): Promise<AnalayzeSentimentResponse> => {
     const featuresSize = Math.floor(Math.random() * 11)
-    let features: any = {}
+    const features: any = {}
 
     for (let i = 0; i < featuresSize; i++) {
       features[`${faker.hacker.adjective()}`] = Math.random() < 0.5 ? "positive" : "negative"
