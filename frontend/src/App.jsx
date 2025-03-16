@@ -31,18 +31,21 @@ function App() {
   const getSustainabilityScore = async () => {
     const productInfo = await new Promise((resolve, reject) => {
       chrome.runtime.sendMessage({ type: "getProductInfo" }, (response) => {
-        if (response) {
-          resolve(response);
-        } else {
-          reject("Product info not found");
-        }
+        resolve(response);
       });
     });
-    const response = await AuthServiceSustainability.getScore(
-      productInfo.productID, productInfo.params
-    );
-    console.log("Sustainability score:", response.data);
-    return response.data;
+    if (!productInfo)
+      return null;
+    try {
+      const response = await AuthServiceSustainability.getScore(
+        productInfo.productID, productInfo.params
+      );
+      console.log("Sustainability score:", response.data);
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching sustainability score:", error);
+      return null;
+    }
   }
 
   const extractProductInfo = (url) => {

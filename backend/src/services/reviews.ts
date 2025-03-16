@@ -31,17 +31,22 @@ class ReviewService {
     while (flag) {
       const customSettings = `&paging.size=${size}&paging.from=${maxPage}`;
       const url = config.powerreviewUrl + defaultSettings + customSettings;
-      const response: any = await axios.get(url);
+      try {
+        const response: any = await axios.get(url);
 
-      if (response.data.paging?.next_page_url === undefined) {
+        if (response.data.paging?.next_page_url === undefined) {
+          flag = false;
+        }
+        if (maxPage === maxPages) {
+          flag = false;
+        }
+
+        maxPage++;
+        allReviews = allReviews.concat(response.data.results[0].reviews);
+      } catch (error) {
+        console.error("Error fetching comments:", error);
         flag = false;
       }
-      if (maxPage === maxPages) {
-        flag = false;
-      }
-
-      maxPage++;
-      allReviews = allReviews.concat(response.data.results[0].reviews);
     }
 
     let allComments: ReviewComment[] = [];
