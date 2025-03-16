@@ -33,7 +33,8 @@ class SustainabilityService {
          console.log("Processor spec:", spec.techSpecDesc);
          const masks = [/.*(Intel).*?\si?[3579].*?[-\s](\d\w+)/,
                        /.*(Intel).*?\s([A-Z]\d+)/,
-                       /.*(AMD).*?\s[3579].*?\s(\d\w+)/];
+                       /.*(AMD).*?\s[3579].*?\s(\d\w+)/,
+                       /.*(Snapdragon).*?\s(\w+-\d+-\d+)/];
          for (const mask of masks) {
             const match = mask.exec(spec.techSpecDesc);
             if (match) {
