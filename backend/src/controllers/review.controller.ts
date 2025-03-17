@@ -10,8 +10,11 @@ export class ReviewController extends Controller {
 
     const comments = await ReviewService.getComments(25, 3, productId);
     const sentRes = await ReviewService.createSentiment(comments, request.azureClient);
-    if (sentRes.features !== undefined)
+    if (sentRes.features !== undefined){
+      sentRes.features = await ReviewService.filterFeatures(sentRes.features);
       sentRes.features = await ReviewService.openAIFilter(sentRes.features, request.openAIClient);
+    }
+
 
     return sentRes;
     
