@@ -1,36 +1,33 @@
 import { useState } from 'react';
-import Tab from 'react-bootstrap/Tab';
-import Tabs from 'react-bootstrap/Tabs';
 import Container from 'react-bootstrap/Container';
 import Row from 'react-bootstrap/Row';
 
 import '../styles/Tabs.css';
-import "bootstrap/dist/css/bootstrap.min.css";
 
 function SustainabilityTabs() {
   const [key, setKey] = useState('one');
-    return (
-      <Container>
-        <Row>
-          <Tabs
-            activeKey={key}
-            onSelect={(k) => setKey(k)}
-            id="sustainability-tabs"
-            className="mb-3"
-          >
-            <Tab eventKey="one" title="One">
-              Tab content for One
-            </Tab>
-            <Tab eventKey="two" title="Two">
-              Tab content for Two
-            </Tab>
-            <Tab eventKey="three" title="Three">
-              Tab content for Three
-            </Tab>
-          </Tabs>
-        </Row>
-      </Container>
-    );
-  }
+  return (
+    <Container>
+      <Row>
+        <div className="tabs">
+          <div className={`tab ${key === 'one' ? 'active' : ''}`} onClick={() => setKey('one')}>
+            One
+          </div>
+          <div className={`tab ${key === 'two' ? 'active' : ''}`} onClick={() => setKey('two')}>
+            Two
+          </div>
+          <div className={`tab ${key === 'three' ? 'active' : ''}`} onClick={() => setKey('three')}>
+            Three
+          </div>
+        </div>
+        <div className="tab-content">
+          {key === 'one' && <div>Tab content for One</div>}
+          {key === 'two' && <div>Tab content for Two</div>}
+          {key === 'three' && <div>Tab content for Three</div>}
+        </div>
+      </Row>
+    </Container>
+  );
+}
 
 export default SustainabilityTabs;

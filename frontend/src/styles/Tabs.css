@@ -1,5 +1,32 @@
-
 .tabs {
     display: flex;
-    justify-content: space-between;
+    background-color: #0468A1;
+    align-items: center;
+    border-radius: 1cm;
+    justify-content: center; /*make the content center properly*/
 }
+  
+  .tab {
+    padding: 10px 20px;
+    cursor: pointer;
+    color: #ffffff;
+    background-color: #0D76B2;
+    margin: 8px;
+    border-radius: 1cm;
+    width: 16%;
+  }
+  
+  .tab.active {
+    background-color: #ffffff;
+    color: #0468A1;
+  }
+
+  .tab:hover{ 
+    transform: translateY(-4px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .tab-content {
+    padding: 20px;
+  }
+  
