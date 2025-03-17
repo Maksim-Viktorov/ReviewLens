@@ -5,14 +5,14 @@
   "main": "build/index.js",
   "author": "SwEng16",
   "scripts": {
-    "build": "tsoa spec-and-routes && tsc && tsc-alias",
-    "start": "node --env-file=.env build/index.js",
+    "build": "tsoa spec-and-routes && tsc && tsc-alias && npm run copy-json",
+    "start": "node -r dotenv/config build/index.js",
     "copy-json": "copyfiles -u 1 src/**/*.json build/",
     "lint": "eslint ."
   },
   "dependencies": {
     "@azure/ai-text-analytics": "^5.1.0",
-    "@faker-js/faker": "^9.5.0",
+    "@faker-js/faker": "^9.6.0",
     "@types/swagger-ui-express": "^4.1.7",
     "axios": "^1.7.9",
     "express": "^4.21.2",
@@ -26,12 +26,12 @@
     "@eslint/js": "^9.22.0",
     "@types/express": "^5.0.0",
     "@typescript-eslint/parser": "^8.26.1",
+    "copyfiles": "^2.0.0",
     "eslint": "^9.22.0",
     "eslint-import-resolver-typescript": "^3.9.0",
     "eslint-plugin-import": "^2.31.0",
     "eslint-plugin-react": "^7.37.4",
     "globals": "^16.0.0",
-    "typescript-eslint": "^8.26.1", 
-    "copyfiles": "^2.0.0"
+    "typescript-eslint": "^8.26.1"
   }
 }

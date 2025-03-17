@@ -29,7 +29,7 @@ function App() {
 
   const getSustainabilityScore = async () => {
     const productInfo = await new Promise((resolve, reject) => {
-      chrome.runtime.sendMessage({ type: "getProductInfo" }, (response) => {
+      chrome.runtime?.sendMessage({ type: "getProductInfo" }, (response) => {
         if (response) {
           resolve(response);
         } else {
@@ -120,7 +120,7 @@ function App() {
       }
     };
 
-    chrome.runtime.onMessage.addListener(messageListener);
+    chrome.runtime?.onMessage.addListener(messageListener);
 
     // Request active tab info on first load
     requestActiveTab();

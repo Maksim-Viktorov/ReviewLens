@@ -67,7 +67,7 @@ class ReviewService {
       }
     }
 
-    const features: ReviewFeatures = {};
+    let features: ReviewFeatures = {};
     for (let i = 0; i < results.length; i++) {
       for (let j = 0; j < results[i].sentences.length; j++) {
         for (let k = 0; k < results[i].sentences[j].opinions.length; k++) {
@@ -88,7 +88,7 @@ class ReviewService {
 
   static createTestSentiment = async (): Promise<AnalayzeSentimentResponse> => {
     const featuresSize = Math.floor(Math.random() * 11)
-    const features: any = {}
+    let features: any = {}
 
     for (let i = 0; i < featuresSize; i++) {
       features[`${faker.hacker.adjective()}`] = Math.random() < 0.5 ? "positive" : "negative"

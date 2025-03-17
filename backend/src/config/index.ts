@@ -1,7 +1,7 @@
 import { env } from 'process';
 
 export default {
-  port: +(env.PORT || 8000),
+  port: +(process.env.PORT || 8080),
   basePath: '/api',
   languageKey: env.LANGUAGE_KEY || 'test',
   languageEndpoint: env.LANGUAGE_ENDPOINT || 'test',

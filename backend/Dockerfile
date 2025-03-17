@@ -1,6 +1,20 @@
-FROM node:16
+FROM node:20
 WORKDIR /app
-RUN npm install pnpm
+COPY package.json package-lock.json ./
+RUN npm install 
 COPY . .
-EXPOSE 3000
-CMD ["npm", "start"]
+
+# Ensure the environment variables are loaded
+RUN npm install dotenv
+RUN npm install mongoose
+RUN npm install --save-dev @types/mongoose
+
+
+# Build the TypeScript code
+RUN npm run build
+
+# Expose the application port
+EXPOSE 8080
+
+# Start the application
+CMD ["npm", "run", "start"]

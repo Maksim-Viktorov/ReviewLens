@@ -4,7 +4,25 @@ services:
     build: ./frontend
     ports:
       - "5173:5173"
+    depends_on:
+      - backend
   backend:
     build: ./backend
     ports:
-      - "3000:3000"
+      - "8080:8080"
+    depends_on:
+      - mongodb
+    env_file:
+      - ./backend/.env.example
+    environment:
+      - MONGO_DB_URL=mongodb+srv://SwengGroup16:Monday$1@reviewlenscluster.61w55.mongodb.net/Review-Lens?retryWrites=true&w=majority&appName=ReviewLensCluster
+  mongodb:
+    container_name: mongodb
+    image: mongo
+    ports:
+      - "5555:27017"
+    volumes:
+      - mongodb_data:/data/db #named volume
+
+volumes:
+  mongodb_data: {} # declare the named volume
