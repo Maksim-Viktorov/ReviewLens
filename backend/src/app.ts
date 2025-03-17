@@ -5,12 +5,17 @@ import { RegisterRoutes } from './appRoutesTSOA';
 import swaggerJSON from './swagger.json';
 import config from './config';
 
+import OpenAI from 'openai';
+import { TextAnalyticsClient, AzureKeyCredential } from "@azure/ai-text-analytics";
+import { initDb } from '@src/db';
+
 class App {
   private app: express.Express;
 
   constructor() {
     this.app = express();
-
+    this.mountLLMs();
+    this.mountDB();
     this.mountMiddlewares();
   }
 
@@ -27,6 +32,25 @@ class App {
     this.app.use(json());
     this.app.use(`${config.basePath}/docs`, swaggerUi.serve, this.swaggerHandler);
     RegisterRoutes(this.app);
+  }
+  mountLLMs() {
+    const openAIClient = new OpenAI({
+      apiKey: config.openaiApiKey
+    });
+    const azureClient = new TextAnalyticsClient(
+      config.languageEndpoint, 
+      new AzureKeyCredential(config.languageKey)
+    );
+    
+    this.app.use((req, res, next) => {
+      req.openAIClient = openAIClient;
+      req.azureClient = azureClient;
+      res;
+      next();
+    });
+  }
+  mountDB() {
+    initDb();
   }
 }
 

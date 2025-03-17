@@ -6,12 +6,22 @@ import {
 } from '@src/interfaces/reviews';
 import axios from 'axios';
 import { faker } from '@faker-js/faker';
-import { TextAnalyticsClient, AzureKeyCredential } from "@azure/ai-text-analytics";
+import { TextAnalyticsClient } from "@azure/ai-text-analytics";
 import config from '@src/config';
 import { ReviewComment } from '@src/interfaces/reviews';
+import '@src/interfaces/index';
+import OpenAI from 'openai';
+
+// import Product from '@src/db/product.model';
 
 class ReviewService {
   static getComments = async (size: number, maxPages: number, productId: string): Promise<ReviewResponse> => {
+    // 
+    // const product = await Product.findById("123");
+    // console.log(product);
+    //
+
+
     const defaultSettings = `${productId}/reviews?apikey=c96a69b4-3ad1-4f2d-b12d-ad426b28f572&_noconfig=true&page_locale=en_IE&sort=Newest`
 
     let maxPage = 0;
@@ -46,14 +56,13 @@ class ReviewService {
     return allComments;
   };
 
-  static createSentiment = async (comments: ReviewComment[]): Promise<AnalayzeSentimentResponse> => {
-    const client = new TextAnalyticsClient(config.languageEndpoint, new AzureKeyCredential(config.languageKey));
+  static createSentiment = async (comments: ReviewComment[], azureClient: TextAnalyticsClient): Promise<AnalayzeSentimentResponse> => {
     let results: any = [];
     let pos = 0;
     let neg = 0;
     for (let i = 0; i < comments.length; i += 10) {
       const batch = comments.slice(i, i + 10);
-      const batchResults: any = await client.analyzeSentiment(batch, {
+      const batchResults: any = await azureClient.analyzeSentiment(batch, {
         includeOpinionMining: true,
       });
       results = results.concat(batchResults);
@@ -101,6 +110,27 @@ class ReviewService {
         ...features
       }
     }
+  }
+
+  static openAIFilter = async (features: ReviewFeatures, openAIClient: OpenAI): Promise<ReviewFeatures> => {
+
+    const completion = await openAIClient.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        {
+          role: "system",
+          content: "You are a precise text analyzer that extracts only opinions about a product.",
+        },
+        {
+          role: "user",
+          content: JSON.stringify(features),
+        },
+      ],
+    });
+
+    console.log(completion.choices[0].message.content);
+
+    return features
   }
 }
 

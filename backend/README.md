@@ -1,6 +1,6 @@
 # Backend setup
 
-## Steps to start
+## Steps to set up
 
 1. Clone this repository and `cd backend`
 2. Install NodeJs if you don’t already have it
@@ -8,6 +8,14 @@
 4. Create your env file `cp .env.example .env`
 
 ---
+
+## Step to start
+
+To begin using [nodemone](https://github.com/remy/nodemon#nodemon) (the server), execute the following command:
+```
+npm run dev
+```
+Therefore, you can modify your code in real time without the need to build the backend 
 
 ## Deployment
 
