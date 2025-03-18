@@ -8,13 +8,12 @@ export class ReviewController extends Controller {
   @Get("{productId}")
   public async getReviews(productId: string, @Request() request: express.Request): Promise<AnalayzeSentimentResponse> {
 
-    const comments = await ReviewService.getComments(25, 3, productId);
+    let comments = await ReviewService.getComments(25, 3, productId);
+    comments = await ReviewService.openAIFilter(comments, request.openAIClient);
     const sentRes = await ReviewService.createSentiment(comments, request.azureClient);
     if (sentRes.features !== undefined){
       sentRes.features = await ReviewService.filterFeatures(sentRes.features);
-      sentRes.features = await ReviewService.openAIFilter(sentRes.features, request.openAIClient);
     }
-
 
     return sentRes;
     

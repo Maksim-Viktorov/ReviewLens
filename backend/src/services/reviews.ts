@@ -85,7 +85,6 @@ class ReviewService {
       }
     }
 
-    console.log(comments.length)
     const weightedScore = (pos * 1 + neg * -1) / comments.length;
     const confScore = comments.length >= 100 ? 100 : comments.length;
     return {
@@ -112,7 +111,8 @@ class ReviewService {
     }
   }
 
-  static openAIFilter = async (features: ReviewFeatures, openAIClient: OpenAI): Promise<ReviewFeatures> => {
+  static openAIFilter = async (comments: ReviewComment[], openAIClient: OpenAI): Promise<ReviewComment[]> => {
+    const arr = comments.map((comment) => comment.text);
 
     const completion = await openAIClient.chat.completions.create({
       model: "gpt-4o-mini",
@@ -123,14 +123,14 @@ class ReviewService {
         },
         {
           role: "user",
-          content: JSON.stringify(features),
+          content: JSON.stringify(arr),
         },
       ],
     });
 
     console.log(completion.choices[0].message.content);
 
-    return features
+    return comments;
   }
 
   static filterFeatures = async (features: ReviewFeatures): Promise<ReviewFeatures> => {
