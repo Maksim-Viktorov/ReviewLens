@@ -8,7 +8,7 @@ export interface SustainabilityProductParams {
 export interface SustainabilityScoreResponse {
     processorModel: string,
     tdp: number,
-    perfomancePoints: number,
+    performancePoints: number,
     energyPoints: number
     percentile: number
 }

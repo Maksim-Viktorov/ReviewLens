@@ -1,56 +1,36 @@
-import mongoose, { Document, Schema } from 'mongoose';
+import mongoose, { Document, Schema } from "mongoose";
+import { ReviewFeatures } from "@src/interfaces/reviews";
+import { SustainabilityScoreResponse } from "@src/interfaces/sustainability";
 
-interface Feature {
-    name: string;
-    score: number;
-    review_count: number;
+interface Product extends Document {
+  sentiment_score: number;
+  review_count: number;
+  features: ReviewFeatures;
+  sustainability_scores: SustainabilityScoreResponse;
+  createdAt: Date; // This field is automatically created by Mongoose
+  updatedAt: Date; // This field is automatically created by Mongoose
 }
 
-interface SustainabilityScores {
-    overall: number;
-    power_consumption: number;
-    power_efficiency: number;
-}
-
-interface Review extends Document {
-    _id: string;
-    score: number;
-    review_count: number;
-    features: Feature[];
-    sustainability_scores: SustainabilityScores[];
-}
-
-const reviewSchema: Schema = new Schema<Review>(
-    {
-        _id: { type: String, required: true },
-        score: {
-            type: Number,
-            required: true
-        },
-        review_count: {
-            type: Number,
-            required: true
-        },
-        features: [
-            {
-                name: { type: String, required: true },
-                score: { type: Number, required: true },
-                review_count: { type: Number, required: true }
-            }
-        ],
-        sustainability_scores: [
-            {
-                overall: { type: Number, required: true },
-                power_consumption: { type: Number, required: true },
-                power_efficiency: { type: Number, required: true }
-            }
-        ]
+const reviewSchema: Schema = new Schema<Product>(
+  {
+    sentiment_score: { type: Number, required: true },
+    review_count: { type: Number, required: true },
+    features: [
+      {
+        name: { type: String, required: true },
+        score: { type: Number, required: true },
+        review_count: { type: Number, required: true },
+      },
+    ],
+    sustainability_scores: {
+      tdp: { type: Number, required: true },
+      benchmark: { type: Number, required: true },
+      power_efficiency: { type: Number, required: true },
+      percentile: { type: Number, required: true },
     },
-    {
-        timestamps: true
-    }
+  },
+  { timestamps: true } // This option automatically adds createdAt and updatedAt fields
 );
 
-const Product = mongoose.model<Review>("Review", reviewSchema);
-
-export default Product;
+const ProductData = mongoose.model<Product>("ProductData", reviewSchema);
+export {ProductData};

@@ -2,7 +2,7 @@ import express, { json, urlencoded, Response, Request } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import OpenAI from 'openai';
 import { TextAnalyticsClient, AzureKeyCredential } from "@azure/ai-text-analytics";
-import { initDb } from '@src/db';
+import { initDb } from '@src/db/index';
 
 import { RegisterRoutes } from './appRoutesTSOA';
 import swaggerJSON from './swagger.json';

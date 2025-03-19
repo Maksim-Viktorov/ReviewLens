@@ -1,6 +1,6 @@
 // import Reviews from '@src/db/models/reviews';
 import {
-  AnalayzeSentimentResponse,
+  SentimentResponse,
   ReviewFeatures,
   ReviewResponse,
 } from '@src/interfaces/reviews';
@@ -12,15 +12,8 @@ import { ReviewComment } from '@src/interfaces/reviews';
 import '@src/interfaces/index';
 import OpenAI from 'openai';
 
-// import Product from '@src/db/product.model';
-
 class ReviewService {
-  static getComments = async (size: number, maxPages: number, productId: string): Promise<ReviewResponse> => {
-    // 
-    // const product = await Product.findById("123");
-    // console.log(product);
-    //
-
+  static getComments = async (size: number, maxPages: number, productId: string, date: number): Promise<ReviewResponse> => {
 
     const defaultSettings = `${productId}/reviews?apikey=c96a69b4-3ad1-4f2d-b12d-ad426b28f572&_noconfig=true&page_locale=en_IE&sort=Newest`
 
@@ -29,7 +22,14 @@ class ReviewService {
     let allReviews: any = [];
 
     while (flag) {
-      const customSettings = `&paging.size=${size}&paging.from=${maxPage}`;
+      let customSettings;
+      if(!Number.isNaN(date)){
+        customSettings = `&paging.size=${size}&paging.from=${maxPage}&date=${date}`;
+      }
+      else{
+        customSettings = `&paging.size=${size}&paging.from=${maxPage}`;
+      }
+      
       const url = config.powerreviewUrl + defaultSettings + customSettings;
       const response: any = await axios.get(url);
 
@@ -56,7 +56,7 @@ class ReviewService {
     return allComments;
   };
 
-  static createSentiment = async (comments: ReviewComment[], azureClient: TextAnalyticsClient): Promise<AnalayzeSentimentResponse> => {
+  static createSentiment = async (comments: ReviewComment[], azureClient: TextAnalyticsClient): Promise<SentimentResponse> => {
     let results: any = [];
     let pos = 0;
     let neg = 0;
@@ -76,14 +76,64 @@ class ReviewService {
       }
     }
 
-    const features: ReviewFeatures = {};
+    // Synonyms Map: Groups related terms under one common feature name
+    const featureSynonyms: Record<string, string> = {
+      "battery life": "battery",
+      "battery": "battery",
+      "power": "battery",
+      "display": "screen",
+      "screen": "screen",
+      "performance": "speed",
+      "speed": "speed",
+      "durability": "build quality",
+      "build quality": "build quality",
+      "keyboard": "keyboard",
+      "trackpad": "keyboard",
+    };
+
+    // Banned Words: Ignore these words as features
+    const bannedFeatures: Set<string> = new Set([
+      "dell", "delivery", "support", "service", "product",
+      "machine", "laptop", "customer", "company", "staff"
+    ]);
+
+    const features: ReviewFeatures = {};  // This will hold the grouped and weighted features
+
+    // Process results and group by feature name
     for (let i = 0; i < results.length; i++) {
       for (let j = 0; j < results[i].sentences.length; j++) {
         for (let k = 0; k < results[i].sentences[j].opinions.length; k++) {
-          features[results[i].sentences[j].opinions[k].target.text] = results[i].sentences[j].opinions[k].target.sentiment;
+          let targetText = results[i].sentences[j].opinions[k].target.text;
+          const sentiment = results[i].sentences[j].opinions[k].target.sentiment;
+
+          // Map the feature to a canonical name using the synonyms map
+          targetText = featureSynonyms[targetText] || targetText;
+
+          // Skip if the feature is in the banned list
+          if (bannedFeatures.has(targetText)) {
+            continue;
+          }
+
+          // Initialize the feature if not already present
+          if (!features[targetText]) {
+            features[targetText] = {
+              name: targetText,
+              score: 0,
+              review_count: 0,
+            };
+          }
+
+          // Update feature score and review_count based on sentiment
+          const score = sentiment === "positive" ? 1 : sentiment === "negative" ? -1 : 0;
+          const feature = features[targetText];
+
+          // Compute weighted score
+          feature.score = ((feature.score * feature.review_count) + score) / (feature.review_count + 1);
+          feature.review_count += 1;
         }
       }
     }
+
 
     const weightedScore = (pos * 1 + neg * -1) / comments.length;
     const confScore = comments.length >= 100 ? 100 : comments.length;
@@ -94,7 +144,7 @@ class ReviewService {
     };
   };
 
-  static createTestSentiment = async (): Promise<AnalayzeSentimentResponse> => {
+  static createTestSentiment = async (): Promise<SentimentResponse> => {
     const featuresSize = Math.floor(Math.random() * 11)
     const features: any = {}
 
@@ -133,27 +183,6 @@ class ReviewService {
     return comments;
   }
 
-  static filterFeatures = async (features: ReviewFeatures): Promise<ReviewFeatures> => {
-    const filteredFeatures: ReviewFeatures = {};
-    
-    for (const [key, value] of Object.entries(features)) {
-      if (await ReviewService.isRelevantString(key) && 
-            !filteredFeatures[key.toLowerCase()]) {
-        filteredFeatures[key.toLowerCase()] = value;
-      }
-    }
-
-    return filteredFeatures;
-  }
-
-  private static isRelevantString = async (inputString: string): Promise<boolean> => {
-    const fireList = [
-      "dell", "device", "machine", "laptop",
-      "computer", "pc", "staff", "features",
-    ];
-
-    return !fireList.includes(inputString.toLowerCase());
-  }
 }
 
 export default ReviewService;

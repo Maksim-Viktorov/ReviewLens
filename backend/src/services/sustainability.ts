@@ -25,7 +25,7 @@ class SustainabilityService {
       const data = await fetchJsonURL(url);
       var score: SustainabilityScoreResponse = {
          processorModel: "", tdp: 0,
-         perfomancePoints: 0, energyPoints: 0,
+         performancePoints: 0, energyPoints: 0,
          percentile: 0
       };
       try {
@@ -41,7 +41,7 @@ class SustainabilityService {
                const processor = sustainabilityData[score.processorModel];
                if (processor !== undefined) {
                   score.tdp = processor["TDP"];
-                  score.perfomancePoints = processor["Performance Points"];
+                  score.performancePoints = processor["Performance Points"];
                   score.energyPoints = processor["Energy Points"];
                   score.percentile = processor["Percentile"];
                }
