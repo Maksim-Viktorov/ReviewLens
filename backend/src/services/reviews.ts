@@ -134,7 +134,7 @@ class ReviewService {
   }
 
   static filterFeatures = async (features: ReviewFeatures): Promise<ReviewFeatures> => {
-    let filteredFeatures: ReviewFeatures = {};
+    const filteredFeatures: ReviewFeatures = {};
     
     for (const [key, value] of Object.entries(features)) {
       if (await ReviewService.isRelevantString(key) && 
