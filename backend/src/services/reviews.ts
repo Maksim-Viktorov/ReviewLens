@@ -10,7 +10,7 @@ import { TextAnalyticsClient, AzureKeyCredential } from "@azure/ai-text-analytic
 import config from '@src/config';
 import { ReviewComment } from '@src/interfaces/reviews';
 
-class ReviewService {
+export class ReviewService {
   static getComments = async (size: number, maxPages: number, productId: string): Promise<ReviewResponse> => {
     const defaultSettings = `${productId}/reviews?apikey=c96a69b4-3ad1-4f2d-b12d-ad426b28f572&_noconfig=true&page_locale=en_IE&sort=Newest`
 
@@ -42,7 +42,7 @@ class ReviewService {
         language: 'en',
       });
     }
-    
+    console.log(allComments);
     return allComments;
   };
 
