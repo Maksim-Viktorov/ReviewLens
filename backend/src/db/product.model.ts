@@ -3,6 +3,7 @@ import { ReviewFeatures } from "@src/interfaces/reviews";
 import { SustainabilityScoreResponse } from "@src/interfaces/sustainability";
 
 interface Product extends Document {
+  _id: string;
   sentiment_score: number;
   review_count: number;
   features: ReviewFeatures;
@@ -13,20 +14,22 @@ interface Product extends Document {
 
 const reviewSchema: Schema = new Schema<Product>(
   {
+    _id: { type: String, required: true },
     sentiment_score: { type: Number, required: true },
     review_count: { type: Number, required: true },
-    features: [
-      {
-        name: { type: String, required: true },
+    features: {
+      type: Map, 
+      of: {
         score: { type: Number, required: true },
-        review_count: { type: Number, required: true },
-      },
-    ],
+        review_count: { type: Number, required: true }
+      }
+    },
     sustainability_scores: {
-      tdp: { type: Number, required: true },
-      benchmark: { type: Number, required: true },
-      power_efficiency: { type: Number, required: true },
-      percentile: { type: Number, required: true },
+      processorModel: {type: String, required: true},
+      tdp: { type: Number, required: false },
+      performancePoints: { type: Number, required: false },
+      energyPoints: { type: Number, required: false },
+      percentile: { type: Number, required: false },
     },
   },
   { timestamps: true } // This option automatically adds createdAt and updatedAt fields

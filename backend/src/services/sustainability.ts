@@ -1,7 +1,7 @@
 import { SustainabilityProductParams, SustainabilityScoreResponse } from '@src/interfaces/sustainability';
 import axios from 'axios';
 
-const sustainabilityData = require('./sustainabilityData.json');
+const sustainabilityData = require('@src/services/sustainabilityData.json');
 
 async function fetchJsonURL(url: string) {
    try {
@@ -11,6 +11,7 @@ async function fetchJsonURL(url: string) {
       return response.data;
    }
    catch (error) {
+      
       console.error("Error fetching data:", error);
       return null;
    }
@@ -19,6 +20,7 @@ async function fetchJsonURL(url: string) {
 class SustainabilityService {
 
    static async getScore(productID: string, params: SustainabilityProductParams): Promise<SustainabilityScoreResponse> {
+      console.log("Received params:", params);
       var url = "https://personalization.dell.com/psvc/productfeedv4/v4/productfeed?" +
                 "country=" + params.country + "&customerSet=" + params.customerset + "&language=" +
                 params.language + "&segment=" + params.segment +"&productIds=" + productID;

@@ -94,7 +94,10 @@ class ReviewService {
     // Banned Words: Ignore these words as features
     const bannedFeatures: Set<string> = new Set([
       "dell", "delivery", "support", "service", "product",
-      "machine", "laptop", "customer", "company", "staff"
+      "machine", "laptop", "customer", "company", "staff", "xps", "customer service", 
+      "dell migrate", "dell support", "dell service", "dell customer service", "work", 
+      "computer", "device", "xps", "back end service staff", "purchase", "xps16", "xps15",
+      "xps 16 laptop", "dell support team"
     ]);
 
     const features: ReviewFeatures = {};  // This will hold the grouped and weighted features
@@ -106,6 +109,7 @@ class ReviewService {
           let targetText = results[i].sentences[j].opinions[k].target.text;
           const sentiment = results[i].sentences[j].opinions[k].target.sentiment;
 
+          targetText = targetText.toLowerCase();
           // Map the feature to a canonical name using the synonyms map
           targetText = featureSynonyms[targetText] || targetText;
 
@@ -117,7 +121,6 @@ class ReviewService {
           // Initialize the feature if not already present
           if (!features[targetText]) {
             features[targetText] = {
-              name: targetText,
               score: 0,
               review_count: 0,
             };
@@ -128,8 +131,8 @@ class ReviewService {
           const feature = features[targetText];
 
           // Compute weighted score
-          feature.score = ((feature.score * feature.review_count) + score) / (feature.review_count + 1);
           feature.review_count += 1;
+          feature.score = ((feature.score * feature.review_count) + score) / (feature.review_count + 1);
         }
       }
     }
@@ -177,8 +180,9 @@ class ReviewService {
         },
       ],
     });
-
-    console.log(completion.choices[0].message.content);
+    let messages = completion;
+    void messages;
+    //console.log(completion.choices[0].message.content);
 
     return comments;
   }

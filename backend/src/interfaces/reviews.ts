@@ -13,7 +13,6 @@ export interface SentimentResponse {
 }
 
 export interface Feature {
-  name: string;
   score: number;
   review_count: number;
 }

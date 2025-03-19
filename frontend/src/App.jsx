@@ -28,7 +28,7 @@ function App() {
   const [negFeatures, setNegFeatures] = useState([]);
   const [confScore, setConfScore] = useState(0);
 
-  const getSustainabilityScore = async () => {
+  /*const getSustainabilityScore = async () => {
     const productInfo = await new Promise((resolve, reject) => {
       chrome.runtime.sendMessage({ type: "getProductInfo" }, (response) => {
         if (response) {
@@ -43,7 +43,7 @@ function App() {
     );
     console.log("Sustainability score:", response.data);
     return response.data;
-  }
+  }*/
 
   const extractProductInfo = (url) => {
     try {
@@ -125,7 +125,7 @@ function App() {
 
     // Request active tab info on first load
     requestActiveTab();
-    getSustainabilityScore();
+    //getSustainabilityScore();
 
     return () => {
       chrome.runtime?.onMessage?.removeListener(messageListener);
@@ -148,7 +148,28 @@ function App() {
     const fetchProductInfo = async () => {
       if (!product.id) return; // Ensure product id exists
       try {
-          const response = await AuthServiceReviews.getProductInfo(product.id);
+          const productInfo = await new Promise((resolve, reject) => {
+            chrome.runtime.sendMessage({ type: "getProductInfo" }, (response) => {
+              if (response) {
+                resolve(response); // Get productInfo which contains params
+              } else {
+                reject("Product info not found");
+              }
+            });
+          });
+          let params;
+          if(!productInfo.params || productInfo.params === undefined){
+            params = {country: "us",
+              customerset: "04",
+              language: "en",
+              segment: "bsd"
+            }
+          }
+          else{
+            params = productInfo.params
+          }
+          console.log(params);
+          const response = await AuthServiceReviews.getProductInfo(product.id, params);
           console.log(response.data);
           setScore(response.data.score);
           const features = response.data.features;

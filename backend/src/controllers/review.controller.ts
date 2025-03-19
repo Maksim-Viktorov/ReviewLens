@@ -25,12 +25,15 @@ export class ReviewController extends Controller {
 
       // Step 2: Retrieve current score and data 
       if (product) {
+        console.log("product is in database");
+        console.log("last update time:", lastUpdateTime);
         ({ sentiment_score, review_count, features, sustainability_scores } = product);
 
         // Step 2.a: Fetch new reviews from PowerReviews 
         reviews = await ReviewService.getComments(25, 3, productId, lastUpdateTime);
         // Step 2.b: Filter relevant reviews using OpenAI 
         reviews = await ReviewService.openAIFilter(reviews, request.openAIClient);
+        console.log("reviews:", reviews);
         if (reviews.length === 0) {
           console.log("No new relevant reviews");
           return { sentiment_score, confidence_level: Math.min(100, review_count), features, sustainability_scores};
@@ -79,12 +82,15 @@ export class ReviewController extends Controller {
             // New feature → Add directly
             allFeatures[key] = newFeature;
           }
-}
+        }
 
+        
+        console.log("modifying product");
         await modifyProduct(productId, { sentiment_score, review_count, features: newFeatures });
       } else {
         sustainability_scores = await SustainabilityService.getScore(productId, productParams);
-        await createProduct({ productId, sentiment_score, review_count, features: newFeatures, sustainability_scores });
+        console.log(productId, sentiment_score, review_count, newFeatures, sustainability_scores);
+        await createProduct({_id: productId, sentiment_score, review_count, features: newFeatures, sustainability_scores });
       }
 
       // Step 8: Calculate confidence level and send to frontend
