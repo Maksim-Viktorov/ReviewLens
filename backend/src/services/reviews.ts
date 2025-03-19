@@ -42,7 +42,6 @@ export class ReviewService {
         language: 'en',
       });
     }
-    console.log(allComments);
     return allComments;
   };
 

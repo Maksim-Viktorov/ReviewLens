@@ -16,7 +16,7 @@ async function fetchJsonURL(url: string) {
    }
 }
 
-class SustainabilityService {
+export class SustainabilityService {
 
    static async getScore(productID: string, params: SustainabilityProductParams): Promise<SustainabilityScoreResponse> {
       var url = "https://personalization.dell.com/psvc/productfeedv4/v4/productfeed?" +
