@@ -43,7 +43,7 @@ class App {
       new AzureKeyCredential(config.languageKey)
     );
   
-    this.app.use((req, res, next) => {
+    this.app.use((req, _res, next) => {
       req.openAIClient = openAIClient;
       req.azureClient = azureClient;
       next();
