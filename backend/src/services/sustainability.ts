@@ -34,7 +34,7 @@ class SustainabilityService {
          const masks = [/.*(Intel).*?\si?[3579].*?[-\s](\d\w+)/,
                        /.*(Intel).*?\s([A-Z]\d+)/,
                        /.*(AMD).*?\s[3579].*?\s(\d\w+)/];
-         for (let mask of masks) {
+         for (const mask of masks) {
             const match = mask.exec(spec.techSpecDesc);
             if (match) {
                score.processorModel = match[1] + " " + match[2];
