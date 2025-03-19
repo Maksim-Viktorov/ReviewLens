@@ -112,7 +112,19 @@ class ReviewService {
   }
 
   static openAIFilter = async (comments: ReviewComment[], openAIClient: OpenAI): Promise<ReviewComment[]> => {
+    const productId = "Dell XPS 13";
     const arr = comments.map((comment) => comment.text);
+
+    let template = `Given the following array of reviews, return an array in json object where each review, after the analysis, is either left the same if all sentences represent a sentiment towards the ${productId} laptop and/or its components, stripped of the sentences that do not give an opinion of the ${productId} laptop and/or its components, remove from array if none of the sentences give an opinion the ${productId} laptop and/or its components`
+
+    template += "\n\n[\n\"";
+    for (let i = 0; i < arr.length; i++) {
+      template+=arr[i] + "\", \n\"";
+    }
+    template = template.slice(0, -4);
+    template += "\"\n]\n\n";
+
+    console.log(arr.length);
 
     const completion = await openAIClient.chat.completions.create({
       model: "gpt-4o-mini",
@@ -123,12 +135,18 @@ class ReviewService {
         },
         {
           role: "user",
-          content: JSON.stringify(arr),
+          content: template,
         },
       ],
     });
 
-    console.log(completion.choices[0].message.content);
+    let content = completion.choices[0].message.content
+
+    if (content){
+      content.slice(1+7)
+      content = content.slice(0, -3);
+
+    }
 
     return comments;
   }
