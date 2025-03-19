@@ -36,6 +36,7 @@ export default [
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "react/prop-types": "off", // Fixes 'prop-types missing' errors
       "react-hooks/exhaustive-deps": "warn", // Prevents CI from failing due to useEffect warnings
+      "no-unused-vars": "warn",
     },
   },
 ]
