@@ -22,13 +22,8 @@ class ReviewService {
     let allReviews: any = [];
 
     while (flag) {
-      let customSettings;
-      if(!Number.isNaN(date)){
-        customSettings = `&paging.size=${size}&paging.from=${maxPage}&date=${date}`;
-      }
-      else{
-        customSettings = `&paging.size=${size}&paging.from=${maxPage}`;
-      }
+      const customSettings = `&paging.size=${size}&paging.from=${maxPage}`;
+    
       
       const url = config.powerreviewUrl + defaultSettings + customSettings;
       const response: any = await axios.get(url);
@@ -45,12 +40,27 @@ class ReviewService {
     }
 
     let allComments: ReviewComment[] = [];
-    for (let i = 0; i < allReviews.length; i++) {
-      allComments = allComments.concat({
-        text: allReviews[i].details.comments,
-        id: `${i}`,
-        language: 'en',
-      });
+    if (!Number.isNaN(date)) {
+      for (let i = 0; i < allReviews.length; i++) {
+        if (allReviews[i].details.updated_date > date) {
+          allComments = allComments.concat({
+            text: allReviews[i].details.headline + " ," + allReviews[i].details.comments, // Added headline as part of text to analyze
+            id: `${i}`,
+            language: 'en',
+          });
+        } else {
+          break; // Exit the loop as soon as we find an outdated review
+        }
+      }
+    }    
+    else{
+      for (let i = 0; i < allReviews.length; i++) {
+        allComments = allComments.concat({
+          text: allReviews[i].details.headline + " ," + allReviews[i].details.comments, // Added headline as part of text to analyze
+          id: `${i}`,
+          language: 'en',
+        });
+      }
     }
     
     return allComments;
