@@ -178,7 +178,8 @@ function App() {
                 <div className="expand-text">Show More</div>
               </div>)}
           </button>
-          <SustainabilityTabs/>
+          {/* dummy values for sustainability tabs, fill in actual scores */}
+          <SustainabilityTabs overallScore={79} energyEfficiencyScore={54} energyConsumptionScore={0} otherScore={42}/>
         </div>
       )}
       {loadingData && (

@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import Container from 'react-bootstrap/Container';
 import Row from 'react-bootstrap/Row';
+import SustainabilityScore	 from './SustainabilityScore';
+import IndividualScore from './IndividualScore';
 
 import '../styles/Tabs.css';
 
-function SustainabilityTabs() {
+const SustainabilityTabs =({overallScore, energyEfficiencyScore, energyConsumptionScore, otherScore}) =>{
   const [key, setKey] = useState('one');
   return (
     <Container>
@@ -20,10 +22,32 @@ function SustainabilityTabs() {
             Three
           </div>
         </div>
+        {/* the contents of the tabs is below */}
         <div className="tab-content">
-          {key === 'one' && <div>Tab content for One</div>}
-          {key === 'two' && <div>Tab content for Two</div>}
-          {key === 'three' && <div>Tab content for Three</div>}
+          {key === 'one' && <SustainabilityScore score ={overallScore}/>}
+
+          {key === 'two' && <div>
+            <div className='energyEfficiency'>
+              <div>
+                Energy Efficiency
+              </div>
+              <IndividualScore score ={energyEfficiencyScore}/>
+            </div>
+            <div className='energyConsumption'>
+              <div>
+                Energy Consumption
+              </div>
+              <IndividualScore score = {energyConsumptionScore}/>
+            </div>
+            <div className='other'>
+              <div>
+                Other
+              </div>
+              <IndividualScore score = {otherScore}/>
+            </div>
+            </div>}
+
+          {key === 'three' && <div>Our sustainability scores are calculated based on energy efficiency, consumption, and other environmental factors.</div>}
         </div>
       </Row>
     </Container>
