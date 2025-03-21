@@ -9,7 +9,7 @@ let params: SustainabilityProductParams = {
 }
 
 describe('testing getScore', () => {
-    test('test 1', async () => {
+    test('testing score of product cn32038sc', async () => {
         const productID = 'cn32038sc';
 
         const score = await SustainabilityService.getScore(productID, params);
@@ -22,7 +22,7 @@ describe('testing getScore', () => {
             "percentile": 41
         });
     })
-    test('test 2', async () => {
+    test('testing score of product cn96005cc', async () => {
         const productID = 'cn96005cc';
 
         const score = await SustainabilityService.getScore(productID, params);
@@ -35,7 +35,7 @@ describe('testing getScore', () => {
             "percentile": 71
         });
     })
-    test('test 3', async () => {
+    test('testing score of product cn54905', async () => {
         const productID = 'cn54905';
 
         const score = await SustainabilityService.getScore(productID, params);
@@ -48,7 +48,7 @@ describe('testing getScore', () => {
             "percentile": 26
         });
     })
-    test('test 4', async () => {
+    test('testing score with invalid productId', async () => {
         const productID = 'test';
 
         const score = await SustainabilityService.getScore(productID, params);

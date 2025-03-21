@@ -1,7 +1,11 @@
 import { ReviewService } from '@src/services/reviews';
+import { TextAnalyticsClient} from "@azure/ai-text-analytics";
+
+jest.mock('@azure/ai-text-analytics');
+const mockedTextAnalyticsClient = TextAnalyticsClient as jest.MockedClass<typeof TextAnalyticsClient>;
 
 describe('testing getComments', () => {
-    test('test 1', async () => {
+    test('testing call with precision 16 5690 laptop', async () => {
         const productId = 'precision-16-5690-laptop';
         const size = 25;
         const pages = 3;
@@ -9,7 +13,7 @@ describe('testing getComments', () => {
         
         const comments = await ReviewService.getComments(size, pages, productId);
 
-
+        expect(comments.length).toBe(100);
         expect(comments).toEqual([
             {
               text: 'Love the speed of the Precision & how it works with the other Microsoft products',
@@ -568,7 +572,7 @@ describe('testing getComments', () => {
           ]);
     })
 
-    test('test 2', async () => {
+    test('testing call with latitude 15 5550 laptop', async () => {
         const productId = 'latitude-15-5550-laptop';
         const size = 25;
         const pages = 3;
@@ -576,6 +580,7 @@ describe('testing getComments', () => {
         
         const comments = await ReviewService.getComments(size, pages, productId);
 
+        expect(comments.length).toBe(100);
         expect(comments).toEqual([
           {
             text: "I have constantly relied on Dell's product for my business. Dell laptops are heavy duty, customer support and service are experienced and prompt.\n" +
@@ -1033,7 +1038,7 @@ describe('testing getComments', () => {
         ]);
     })
 
-    test('test 3', async () => {
+    test('testing call with incorrect product id', async () => {
       const productId = 'test';
       const size = 25;
       const pages = 3;
@@ -1043,4 +1048,36 @@ describe('testing getComments', () => {
 
       expect(comments).toEqual([]);
     })
+
+    test('it should stop fetching if maxPages is reached', async () => {
+      const productId = 'precision-16-5690-laptop';
+
+      const result = await ReviewService.getComments(2, 0, productId); // Only 1 page will be fetched
+      expect(result.length).toBe(2);
+    })
+})
+
+describe('testing getSentiment', () => {
+  test('To calculate sentiment score and confidence', async () => {
+    const fakeComments = [
+      { text: 'Great product!', id: '1', language: 'en' },
+      { text: 'Very bad.', id: '2', language: 'en' },
+    ];
+    const mockSentimentResponse = [
+      { sentiment: 'positive', sentences: [{ opinions: [{ target: { text: 'product', sentiment: 'positive' } }] }] },
+      { sentiment: 'negative', sentences: [{ opinions: [{ target: { text: 'bad', sentiment: 'negative' } }] }] },
+    ];
+
+    const fakeClient = {
+      analyzeSentiment: jest.fn().mockResolvedValueOnce(mockSentimentResponse),
+    };
+    mockedTextAnalyticsClient.mockImplementationOnce(() => fakeClient as any);
+    
+    const result = await ReviewService.createSentiment(fakeComments);
+    
+    expect(result.score).toBeGreaterThan(0);
+    expect(result.confidenceLevel).toBeGreaterThan(0);
+    expect(result.features).toHaveProperty('product');
+    expect(result.features).toHaveProperty('bad');
+  })
 })
