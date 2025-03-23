@@ -29,7 +29,6 @@ function App() {
   const [loadingData, setLoadingData] = useState(false);
   const [productFound, setProductFound] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false); 
-  const [params, setPrams] = useState({});
   const toggleBox = () => setIsExpanded(!isExpanded); 
 
   // From the url extract the product name and product id
@@ -61,32 +60,21 @@ function App() {
     }
   };
   
-  const getParams = async () =>{
-    const productInfo = await new Promise((resolve, reject) => {
-      chrome.runtime.sendMessage({ type: "getProductInfo" }, (response) => {
-        if (response) {
-          resolve(response);
-        } else {
-          reject("Product info not found");
-        }
-      });
-    });
-    setPrams(productInfo.params)
-  }
-  
   // Call the backend to get scores and features
   const fetchProductInfo = async () => {
     if (!product.id) return; // Ensure product ID exists before fetching
   
     try {
-      let parameters = params || {
-        country: "us",
-        customerset: "04",
-        language: "en",
-        segment: "bsd"
-      };
-  
-      const response = await AuthService.getProductInfo(product.id, parameters);
+      const productInfo = await new Promise((resolve, reject) => {
+        chrome.runtime.sendMessage({ type: "getProductInfo" }, (response) => {
+          if (response) {
+            resolve(response);
+          } else {
+            reject("Product info not found");
+          }
+        });
+      });
+      const response = await AuthService.getProductInfo(product.id, productInfo.productCode, productInfo.params);
       console.log("API Response:", response);
   
       const features = response.data.features;
@@ -180,9 +168,6 @@ function App() {
     // Request active tab info on first load
     requestActiveTab();
 
-    // Request parameters
-    getParams();
-
     return () => {
       chrome.runtime?.onMessage?.removeListener(messageListener);
     };
@@ -192,7 +177,7 @@ function App() {
     if (product.id) {
       fetchProductInfo();
     }
-  }, [params, product.id]); 
+  }, [product.id]);
 
   useEffect(() => {
     if (activeTab.url) {

@@ -19,11 +19,11 @@ async function fetchJsonURL(url: string) {
 
 class SustainabilityService {
 
-   static async getScore(productID: string, params: SustainabilityProductParams): Promise<SustainabilityScoreResponse> {
+   static async getScore(productCode: string, params: SustainabilityProductParams): Promise<SustainabilityScoreResponse> {
       console.log("Received params:", params);
       var url = "https://personalization.dell.com/psvc/productfeedv4/v4/productfeed?" +
                 "country=" + params.country + "&customerSet=" + params.customerset + "&language=" +
-                params.language + "&segment=" + params.segment +"&productIds=" + productID;
+                params.language + "&segment=" + params.segment +"&productIds=" + productCode;
       const data = await fetchJsonURL(url);
       var score: SustainabilityScoreResponse = {
          processorModel: "", tdp: 0,

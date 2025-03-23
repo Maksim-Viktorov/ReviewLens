@@ -11,8 +11,9 @@ import { fetchProductById, modifyProduct, createProduct } from "../db/utils/prod
 
 @Route('review')
 export class ReviewController extends Controller {
-  @Get("{productId}")
-  public async getReviews(@Path() productId: string, @Queries() productParams: SustainabilityProductParams, @Request() request: express.Request): Promise<BackendResponse> {
+  @Get("{productId}/{productCode}")
+  public async getReviews(@Path() productId: string, @Path() productCode: string,
+      @Queries() productParams: SustainabilityProductParams, @Request() request: express.Request): Promise<BackendResponse> {
     try {
 
       // Step 1: Check if product exists
@@ -45,7 +46,7 @@ export class ReviewController extends Controller {
         reviews = await ReviewService.openAIFilter(reviews, request.openAIClient);
         if (reviews.length === 0) {
           console.log("Not enough reviews for sentiment analysis");
-          sustainability_scores = await SustainabilityService.getScore(productId, productParams);
+          sustainability_scores = await SustainabilityService.getScore(productCode, productParams);
           return { sentiment_score: 0, confidence_level: 0, features: {}, sustainability_scores};
         }
       }
@@ -88,7 +89,7 @@ export class ReviewController extends Controller {
         console.log("modifying product");
         await modifyProduct(productId, { sentiment_score, review_count, features: newFeatures });
       } else {
-        sustainability_scores = await SustainabilityService.getScore(productId, productParams);
+        sustainability_scores = await SustainabilityService.getScore(productCode, productParams);
         console.log(productId, sentiment_score, review_count, newFeatures, sustainability_scores);
         await createProduct({_id: productId, sentiment_score, review_count, features: newFeatures, sustainability_scores });
       }

@@ -17,7 +17,7 @@ window.addEventListener("message", (event) => {
     const value = Dell.Metrics.sc;
     chrome.runtime.sendMessage("mpnldhkhnhplpckaphnffapfljjaoejh", {
       type: "setProductInfo",
-      productID: path.substring(path.lastIndexOf("/") + 1),
+      productCode: path.substring(path.lastIndexOf("/") + 1),
       params: {
         country: value.country,
         customerset: value.customerset,
