@@ -26,7 +26,7 @@ class SustainabilityService {
                 params.language + "&segment=" + params.segment +"&productIds=" + productCode;
       const data = await fetchJsonURL(url);
       var score: SustainabilityScoreResponse = {
-         processorModel: "", tdp: 0,
+         processorModel: "none", tdp: 0,
          performancePoints: 0, energyPoints: 0,
          percentile: 0
       };

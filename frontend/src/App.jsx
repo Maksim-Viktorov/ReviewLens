@@ -29,6 +29,7 @@ function App() {
   const [loadingData, setLoadingData] = useState(false);
   const [productFound, setProductFound] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false); 
+  const [productInfo, setProductInfo] = useState({});
   const toggleBox = () => setIsExpanded(!isExpanded); 
 
   // From the url extract the product name and product id
@@ -49,9 +50,10 @@ function App() {
   
         let finalProductName = realProductName.replace(/-/g, ' ').toUpperCase();
         let productId = pathSegments[index + 1];
+        let productCode = pathSegments[index + 2];
   
         setLoading(false);
-        return { name: finalProductName, id: productId };  // Return extracted product info
+        return { name: finalProductName, id: productId, code: productCode };  // Return extracted product info
       }
       return null;
     } catch (error) {
@@ -62,20 +64,8 @@ function App() {
   
   // Call the backend to get scores and features
   const fetchProductInfo = async () => {
-    if (!product.id) return; // Ensure product ID exists before fetching
-  
     try {
-      const productInfo = await new Promise((resolve, reject) => {
-        chrome.runtime.sendMessage({ type: "getProductInfo" }, (response) => {
-          if (response) {
-            resolve(response);
-          } else {
-            reject("Product info not found");
-          }
-        });
-      });
-      console.log("Query Params: ", productInfo.params);
-      const response = await AuthService.getProductInfo(product.id, productInfo.productCode, productInfo.params);
+      const response = await AuthService.getProductInfo(product.id, product.code, productInfo.params);
       console.log("API Response:", response);
   
       const features = response.data.features;
@@ -162,6 +152,9 @@ function App() {
       if (message.type === "ACTIVE_TAB_UPDATE" && message.url !== activeTab.url) {
         setActiveTab({ url: message.url, title: message.title });
       }
+      else if (message.type === "setProductInfo") {
+        setProductInfo(message);
+      }
     };
 
     chrome.runtime.onMessage.addListener(messageListener);
@@ -169,16 +162,18 @@ function App() {
     // Request active tab info on first load
     requestActiveTab();
 
+    chrome.runtime.sendMessage({ type: "getProductInfo" });
+
     return () => {
       chrome.runtime?.onMessage?.removeListener(messageListener);
     };
   }, [activeTab.url]);
 
   useEffect(() => {
-    if (product.id) {
+    if (product.id && productInfo.params) {
       fetchProductInfo();
     }
-  }, [product.id]);
+  }, [product.id, productInfo.params]);
 
   useEffect(() => {
     if (activeTab.url) {
