@@ -74,6 +74,7 @@ function App() {
           }
         });
       });
+      console.log("Query Params: ", productInfo.params);
       const response = await AuthService.getProductInfo(product.id, productInfo.productCode, productInfo.params);
       console.log("API Response:", response);
   

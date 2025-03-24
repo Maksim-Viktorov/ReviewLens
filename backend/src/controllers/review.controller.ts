@@ -15,7 +15,7 @@ export class ReviewController extends Controller {
   public async getReviews(@Path() productId: string, @Path() productCode: string,
       @Queries() productParams: SustainabilityProductParams, @Request() request: express.Request): Promise<BackendResponse> {
     try {
-
+      console.log("Query Params: ", productParams);
       // Step 1: Check if product exists
       const product = await fetchProductById(productId);
       let reviews; // Reviews we will use to perform analysis
