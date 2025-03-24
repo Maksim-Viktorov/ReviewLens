@@ -8,6 +8,6 @@ COPY . ./
 
 RUN npm i
 RUN npm run build
-RUN npm run start
+CMD ["npm", "run", "start-docker"]
 
-EXPOSE 8080
+EXPOSE 8000

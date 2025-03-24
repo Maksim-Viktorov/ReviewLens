@@ -1,7 +1,8 @@
 import { SustainabilityProductParams, SustainabilityScoreResponse } from '@src/interfaces/sustainability';
 import axios from 'axios';
 
-const sustainabilityData = require('./sustainabilityData.json');
+import _sustainabilityData from '@src/services/sustainabilityData.json'
+const sustainabilityData = _sustainabilityData as any;
 
 async function fetchJsonURL(url: string) {
    try {

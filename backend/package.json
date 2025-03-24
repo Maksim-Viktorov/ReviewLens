@@ -8,6 +8,7 @@
     "dev": "env-cmd --no-override -f ./.env concurrently \"nodemon\" \"nodemon -x tsoa spec-and-routes\"",
     "build": "tsoa spec-and-routes && tsc && tsc-alias",
     "start": "node --env-file=.env build/index.js",
+    "start-docker": "node build/index.js",
     "copy-json": "copyfiles -u 1 src/**/*.json build/",
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix"

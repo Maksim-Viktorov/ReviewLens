@@ -9,13 +9,18 @@
 
 ---
 
-## Step to start
+## Development
 
 To begin using [nodemone](https://github.com/remy/nodemon#nodemon) (the server), execute the following command:
 ```
 npm run dev
 ```
 Therefore, you can modify your code in real time without the need to build the backend 
+
+## Docker Deployment
+
+1. `docker build -t backend:v1 .`
+2. `docker run -d -p 8000:8000 --env-file .env backend:v1`
 
 ## Deployment
 
