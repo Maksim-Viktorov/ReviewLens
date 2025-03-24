@@ -115,17 +115,17 @@ class ReviewService {
     const productId = "Dell XPS 13";
     const arr = comments;
 
-    let template = `Given the following array of \"reviews\", return an array in json object where each \"review\", after the analysis, is either left the same if all sentences represent a sentiment towards the ${productId} laptop and/or its components, stripped of the sentences that do not give an opinion of the ${productId} laptop and/or its components, remove from array if none of the sentences give an opinion the ${productId} laptop and/or its components`
+    let template = `Given the following array of "reviews", return a JSON object where each "review" is either:
+    - Left the same if all sentences express a sentiment towards the ${productId} laptop and/or its components.
+    - Stripped of sentences that do not provide an opinion on the ${productId} laptop and/or its components.
+    - Removed from the array if none of the sentences express an opinion on the ${productId} laptop and/or its components.
 
-    template += "\n\n[\n\"";
-    for (let i = 0; i < arr.length; i++) {
-      template+= JSON.stringify(arr[i]) + "\", \n\"";
-    }
-    template = template.slice(0, -4);
-    template += "\"\n]\n\n";
+    Reviews:
+    ${JSON.stringify(comments, null, 2)}`;
 
     const completion = await openAIClient.chat.completions.create({
       model: "gpt-4o-mini",
+      temperature: 0.2,
       messages: [
         {
           role: "system",
