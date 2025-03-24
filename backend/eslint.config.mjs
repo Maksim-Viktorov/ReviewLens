@@ -59,4 +59,17 @@ export default [
       ...js.configs.recommended.rules,
     },
   },
+  {
+    "env": {
+      "jest/globals": true,
+      "node": true
+    },
+    "plugins": [
+      "jest"
+    ],
+    "extends": [
+      "eslint:recommended",
+      "plugin:jest/recommended"
+    ]
+  },  
 ];
