@@ -10,6 +10,7 @@ import ConfidenceScore from "./components/Score";
 import AuthService from "./AuthService";
 import { Loading } from "./components/Loading";
 import SentimentWheel from "./components/SentimentWheel";
+import InfoButton from "./components/InfoButton";
 import SustainabilityTabs from "./components/Tabs";
 
 function App() {
