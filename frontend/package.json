@@ -41,16 +41,14 @@
       "ejs",
       "es5-ext",
       "esbuild",
-      "fsevents",
-      "node-sass"
+      "fsevents"
     ],
     "ignoredBuiltDependencies": [
       "core-js",
       "core-js-pure",
       "ejs",
       "es5-ext",
-      "fsevents",
-      "node-sass"
+      "fsevents"
     ]
   }
 }
