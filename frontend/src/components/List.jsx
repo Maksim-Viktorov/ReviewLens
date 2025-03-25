@@ -5,12 +5,17 @@ import Cross from "../assets/close-cir.svg";
 
 import '../styles/List.css';
 
-const FeatureList = ({ likedFeatures, dislikedFeatures}) => {
+const FeatureList = ({ likedFeatures, neutralFeatures, dislikedFeatures}) => {
     return(
         <div className='features'>
             {likedFeatures.map((LikedFeature, index) => (
                 <span key={index} className='likedFeature'>
                     <Image className = 'icon' src={Check} alt = 'check icon'/>{LikedFeature}
+                </span>
+            ))}
+            {neutralFeatures.map((NeutralFeature, index) => (
+                <span key={index} className='neutralFeatures'>
+                    <Image className = 'icon' src={Cross} alt = 'cross icon'/>{NeutralFeature}
                 </span>
             ))}
             {dislikedFeatures.map((DislikedFeature, index) => (
