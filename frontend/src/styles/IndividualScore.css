@@ -1,0 +1,27 @@
+.scores {
+    display: inline-flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.fill, .blank{
+    border-radius: 1cm;
+    width: 18%;
+    height: 8px;
+}
+
+.fill{
+    background-color: #0063B8;
+}
+
+.blank{
+    background-color: #ffffff;
+}
+
+.text{
+    justify-content: space-between;
+}
+
+.poor, .excellent{
+    font-size: 12px;
+}

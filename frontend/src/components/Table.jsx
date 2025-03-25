@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 import Check from "../assets/alert-check-cir.svg";
 import Cross from "../assets/close-cir.svg";
 
-import './Table.css';
+import '../styles/Table.css';
 
 const FeatureTable = ({ likedFeatures, dislikedFeatures}) => {
   // the if statement allows all the disliked features to be displayed if there are more disliked features than liked features
