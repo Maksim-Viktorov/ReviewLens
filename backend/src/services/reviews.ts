@@ -178,7 +178,7 @@ class ReviewService {
     const productId = "Dell XPS 13";
     //const arr = comments;
 
-    let template = `Given the following array of "reviews", return a JSON object where each "review" is either:
+    const template = `Given the following array of "reviews", return a JSON object where each "review" is either:
     - Left the same if all sentences express a sentiment towards the ${productId} laptop and/or its components.
     - Stripped of sentences that do not provide an opinion on the ${productId} laptop and/or its components.
     - Removed from the array if none of the sentences express an opinion on the ${productId} laptop and/or its components.
@@ -202,7 +202,7 @@ class ReviewService {
       response_format: { type: "json_object" },
     });
 
-    let content: any = completion.choices[0].message.content
+    const content: any = completion.choices[0].message.content
 
 
     if (content){

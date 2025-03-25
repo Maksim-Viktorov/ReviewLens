@@ -1,6 +1,5 @@
 import { SustainabilityProductParams, SustainabilityScoreResponse } from '@src/interfaces/sustainability';
 import axios from 'axios';
-
 import _sustainabilityData from '@src/services/sustainabilityData.json'
 const sustainabilityData = _sustainabilityData as any;
 
