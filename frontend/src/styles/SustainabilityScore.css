@@ -14,7 +14,7 @@
 .currentScore {
     height: 40px;
     width: 40px;
-    filter: drop-shadow(0 0 2em #000000);
+    filter: drop-shadow(0 0 2em #0e0e0e);
 }
 
 .scores {

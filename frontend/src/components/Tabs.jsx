@@ -13,13 +13,13 @@ const SustainabilityTabs =({overallScore, energyEfficiencyScore, energyConsumpti
       <Row>
         <div className="tabs">
           <div className={`tab ${key === 'one' ? 'active' : ''}`} onClick={() => setKey('one')}>
-            One
+            Rating
           </div>
           <div className={`tab ${key === 'two' ? 'active' : ''}`} onClick={() => setKey('two')}>
-            Two
+            All Scores
           </div>
           <div className={`tab ${key === 'three' ? 'active' : ''}`} onClick={() => setKey('three')}>
-            Three
+            Explanation
           </div>
         </div>
         {/* the contents of the tabs is below */}

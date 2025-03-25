@@ -164,20 +164,9 @@ function App() {
         <div className="sentiment-components">
           <SentimentWheel percentage={Math.round(score)}/>
           <ConfidenceScore Score={confScore}/>
-          <div className={`features-box ${isExpanded ? 'expanded' : ''}`}>
+          <div className={'features-box'}>
               <FeatureList likedFeatures={posFeatures} dislikedFeatures={negFeatures} />
           </div>
-          <button className="expand-button" onClick={() => toggleBox()}>
-            {isExpanded ? (
-              <div className="expand-box">
-                <Image src ={Up} className="expand-icon"/>
-                <div className="expand-text">Show Less</div>
-              </div>) : (
-              <div className="expand-box">
-                <Image src ={Down} className="expand-icon"/>
-                <div className="expand-text">Show More</div>
-              </div>)}
-          </button>
           {/* dummy values for sustainability tabs, fill in actual scores */}
           <SustainabilityTabs overallScore={79} energyEfficiencyScore={54} energyConsumptionScore={0} otherScore={42}/>
         </div>
