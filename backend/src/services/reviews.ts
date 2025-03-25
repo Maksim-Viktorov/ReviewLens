@@ -174,9 +174,7 @@ class ReviewService {
     }
   }
 
-  static openAIFilter = async (comments: ReviewComment[], openAIClient: OpenAI): Promise<ReviewComment[]> => {
-    const productId = "Dell XPS 13";
-    //const arr = comments;
+  static openAIFilter = async (comments: ReviewComment[], openAIClient: OpenAI, productId: string): Promise<ReviewComment[]> => {
 
     const template = `Given the following array of "reviews", return a JSON object where each "review" is either:
     - Left the same if all sentences express a sentiment towards the ${productId} laptop and/or its components.

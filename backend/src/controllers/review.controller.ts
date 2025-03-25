@@ -31,7 +31,7 @@ export class ReviewController extends Controller {
         // Step 2.a: Fetch new reviews from PowerReviews 
         reviews = await ReviewService.getComments(25, 3, productId, lastUpdateTime);
         // Step 2.b: Filter relevant reviews using OpenAI 
-        reviews = await ReviewService.openAIFilter(reviews, request.openAIClient);
+        reviews = await ReviewService.openAIFilter(reviews, request.openAIClient, productId);
         if (reviews.length === 0) {
           console.info("No new relevant reviews");
           return { sentiment_score, confidence_level: Math.min(100, review_count), features, sustainability_scores};
@@ -40,7 +40,7 @@ export class ReviewController extends Controller {
       // Step 3: If product doesn't exist, fetch 100 initial reviews and filter them
       } else {
         reviews = await ReviewService.getComments(25, 3, productId, NaN);
-        reviews = await ReviewService.openAIFilter(reviews, request.openAIClient);
+        reviews = await ReviewService.openAIFilter(reviews, request.openAIClient, productId);
         if (reviews.length === 0) {
           console.info("Not enough reviews for sentiment analysis");
           sustainability_scores = await SustainabilityService.getScore(productCode, productParams);
