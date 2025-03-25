@@ -5,97 +5,130 @@ import Image from 'react-bootstrap/Image';
 import DellLogo from "./assets/dell-technologies-logo.svg";
 import Up from "./assets/up.svg";
 import Down from "./assets/down.svg";
-// import FeatureTable from "./components/Table";
 import FeatureList from "./components/List";
 import ConfidenceScore from "./components/Score";
-import AuthServiceReviews from "./AuthServiceReviews";
-import AuthServiceSustainability from "./AuthServiceSustainability";
+import AuthService from "./AuthService";
 import { Loading } from "./components/Loading";
 import SentimentWheel from "./components/SentimentWheel";
 import InfoButton from "./components/InfoButton";
 
 function App() {
   const [activeTab, setActiveTab] = useState({ url: "", title: "" });
-  const [product, setProduct] = useState({name: "", id: ""});
+  const [product, setProduct] = useState(
+    {
+      name: "", 
+      id: "", 
+      sentimentScore: 0, 
+      confidenceLevel: 0, 
+      positiveFeatures: [],
+      negativeFeatures: [],
+      neutralFeatures: [],
+      sustainabilityScores: {}
+    });
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [productFound, setProductFound] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false); 
+  const [productInfo, setProductInfo] = useState({});
   const toggleBox = () => setIsExpanded(!isExpanded); 
 
-  const [score, setScore] = useState(0);
-  const [posFeatures, setPosFeatures] = useState([]);
-  const [negFeatures, setNegFeatures] = useState([]);
-  const [confScore, setConfScore] = useState(0);
-
-  const getSustainabilityScore = async () => {
-    const productInfo = await new Promise((resolve, reject) => {
-      chrome.runtime.sendMessage({ type: "getProductInfo" }, (response) => {
-        if (response) {
-          resolve(response);
-        } else {
-          reject("Product info not found");
-        }
-      });
-    });
-    const response = await AuthServiceSustainability.getScore(
-      productInfo.productID, productInfo.params
-    );
-    console.log("Sustainability score:", response.data);
-    return response.data;
-  }
-
+  // From the url extract the product name and product id
   const extractProductInfo = (url) => {
     try {
       setProductFound(false);
       setLoading(true);
       setLoadingData(true);
-      console.log(url)
+      
       const urlObj = new URL(url);
-      const pathSegments = urlObj.pathname.split('/').filter(Boolean); // Remove empty segments
-
-      // Find the index of "apd" or "spd"
+      const pathSegments = urlObj.pathname.split('/').filter(Boolean);
       const index = pathSegments.findIndex(seg => seg === "apd" || seg === "spd");
-
-      //console.log(index);
+  
       if (index > 0) {
-        setProductFound(true)
-          let productNameSegment = pathSegments[index - 1]; // Product name is the segment before "apd" or "spd"
-          let realProductName = productNameSegment === "pdp"? pathSegments[index + 1]:  productNameSegment;
-
-          // Replace hyphens with spaces and capitalize words
-          let finalProductName = realProductName
-              .replace(/-/g, ' ') 
-              .toUpperCase(); 
-          
-          let productId = pathSegments[index + 1];
-          setLoading(false)
-          setProduct({name: finalProductName, id: productId});
-          
-          //console.log(productName, pathSegments[index + 1]);
-          // return finalProductName; // Return the product name
+        setProductFound(true);
+        let productNameSegment = pathSegments[index - 1];
+        let realProductName = productNameSegment === "pdp" ? pathSegments[index + 1] : productNameSegment;
+  
+        let finalProductName = realProductName.replace(/-/g, ' ').toUpperCase();
+        let productId = pathSegments[index + 1];
+        let productCode = pathSegments[index + 2];
+  
+        setLoading(false);
+        return { name: finalProductName, id: productId, code: productCode };  // Return extracted product info
       }
-
-      return null; // Return null if "apd" or "spd" not found
-
+      return null;
     } catch (error) {
-        console.error("Invalid URL:", error);
-        return null;
+      console.error("Invalid URL:", error);
+      return null;
+    }
+  };
+  
+  // Call the backend to get scores and features
+  const fetchProductInfo = async () => {
+    try {
+      const response = await AuthService.getProductInfo(product.id, product.code, productInfo.params);
+      console.log("API Response:", response);
+  
+      const features = response.data.features;
+  
+      // Convert features object into an array with { feature, score, review_count }
+      const featureArray = Object.keys(features).map(feature => ({
+        feature,
+        score: features[feature].score,
+        review_count: features[feature].review_count,
+      }));
+  
+      // Classify features based on score
+      const posFeatures = featureArray
+        .filter(f => f.score > 0.5)
+        .sort((a, b) => b.review_count - a.review_count)
+        .slice(0, 5);
+  
+      const neutFeatures = featureArray
+        .filter(f => f.score >= 0.2 && f.score <= 0.5)
+        .sort((a, b) => b.review_count - a.review_count)
+        .slice(0, 5);
+  
+      const negFeatures = featureArray
+        .filter(f => f.score < 0.2)
+        .sort((a, b) => b.review_count - a.review_count)
+        .slice(0, 5);
+  
+      const likedFeatures = posFeatures.map(f => f.feature);
+      const dislikedFeatures = negFeatures.map(f => f.feature);
+      const mehFeatures = neutFeatures.map(f => f.feature);
+  
+      // Merge new data with existing product state
+      setProduct(prevProduct => ({
+        ...prevProduct, // Keep name & id
+        sentimentScore: response.data.sentiment_score, 
+        confidenceLevel: response.data.confidence_level,
+        positiveFeatures: likedFeatures,
+        negativeFeatures: dislikedFeatures,
+        neutralFeatures: mehFeatures,
+        sustainabilityScores: response.data.sustainability_scores
+      }));
+      setLoadingData(false);
+    } catch (error) {
+      console.error("Error fetching data:", error);
     }
   };
 
   useEffect(() => {
     // Reset product when tab changes
     const handleTabChange = () => {
-      setProduct({name: "", id: ""});
-      setPosFeatures([]);
-      setNegFeatures([]);
-      setScore(0);
-      setConfScore(0);
+      setProduct({       
+        name: "", 
+        id: "", 
+        sentimentScore: 0, 
+        confidenceLevel: 0, 
+        positiveFeatures: [],
+        negativeFeatures: [],
+        neutralFeatures: [],
+        sustainabilityScores: {}});
       setLoadingData(false);
       setProductFound(false);
       setIsExpanded(false);
-    };
+    };    
 
     chrome.tabs?.onActivated.addListener(handleTabChange);
     
@@ -116,8 +149,11 @@ function App() {
 
     // Listener for messages from the Chrome extension
     const messageListener = (message) => {
-      if (message.type === "ACTIVE_TAB_UPDATE") {
+      if (message.type === "ACTIVE_TAB_UPDATE" && message.url !== activeTab.url) {
         setActiveTab({ url: message.url, title: message.title });
+      }
+      else if (message.type === "setProductInfo") {
+        setProductInfo(message);
       }
     };
 
@@ -125,49 +161,29 @@ function App() {
 
     // Request active tab info on first load
     requestActiveTab();
-    getSustainabilityScore();
+
+    chrome.runtime.sendMessage({ type: "getProductInfo" });
 
     return () => {
       chrome.runtime?.onMessage?.removeListener(messageListener);
     };
-  }, []);
+  }, [activeTab.url]);
 
+  useEffect(() => {
+    if (product.id && productInfo.params) {
+      fetchProductInfo();
+    }
+  }, [product.id, productInfo.params]);
 
   useEffect(() => {
     if (activeTab.url) {
-      const extractedProductName = extractProductInfo(activeTab.url);
-      if (extractedProductName) {
-        setProduct({name :extractedProductName});
-        console.log(product.name);
+      const extractedProduct = extractProductInfo(activeTab.url);
+      if (extractedProduct) {
+        setProduct(extractedProduct);
       }
     }
   }, [activeTab.url]);
 
-
-  useEffect(() => {
-    const fetchProductInfo = async () => {
-      if (!product.id) return; // Ensure product id exists
-      try {
-          const response = await AuthServiceReviews.getProductInfo(product.id);
-          console.log(response.data);
-          setScore(response.data.score);
-          const features = response.data.features;
-          const positiveFeatures = Object.keys(features).filter(feature => features[feature] === "positive");
-          setPosFeatures(positiveFeatures);
-          const negativeFeatures = Object.keys(features).filter(feature => features[feature] === "negative");
-          setNegFeatures(negativeFeatures);
-          setConfScore(response.data.confidenceLevel);
-          setLoadingData(false);
-      } catch (error) {
-          console.error("Error fetching data:", error);
-      }
-  };
-
-  fetchProductInfo();
-
-  }, [product.id]);
-
-  
 
   return (
     <div className="container">
@@ -182,14 +198,14 @@ function App() {
       {!loadingData && (
         <div className="sentiment-components">
           <div className="wheel-container">
-            <SentimentWheel percentage={Math.round(score)} />
+            <SentimentWheel percentage={Math.round(product.sentimentScore)} />
             <div className="info-button-wrapper">
               <InfoButton />
             </div>
           </div>
-          <ConfidenceScore Score={confScore} />
+          <ConfidenceScore Score={product.confidenceLevel} />
           <div className={`features-box ${isExpanded ? 'expanded' : ''}`}>
-              <FeatureList likedFeatures={posFeatures} dislikedFeatures={negFeatures} />
+              <FeatureList likedFeatures={product.positiveFeatures} neutralFeatures={product.neutralFeatures} dislikedFeatures={product.negativeFeatures} />
           </div>
           <button className="expand-button" onClick={() => toggleBox()}>
             {isExpanded ? (

@@ -7,7 +7,7 @@ export const initDb = async () => {
       "mongodb+srv://SwengGroup16:Monday$1@reviewlenscluster.61w55.mongodb.net/Review-Lens?retryWrites=true&w=majority&appName=ReviewLensCluster",
       { serverSelectionTimeoutMS: 30000 }
     );
-    console.log("Connection succesful");
+    console.info("Connection successful");
   } catch (error) {
     console.error("Error connecting to cluster:", error);
     process.exit(1);

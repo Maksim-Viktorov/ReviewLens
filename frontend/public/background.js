@@ -47,16 +47,27 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   }
 });
 
-var productInfo = {};
+var productInfo = null;
+var productInfoRequested = false;
 
 chrome.runtime.onMessageExternal.addListener((message) => {
   if (message.type === "setProductInfo") {
+    console.log("recieved DellMetrics: ", message);
+    if (productInfoRequested) {
+      chrome.runtime.sendMessage(message);
+    }
+    productInfoRequested = false;
     productInfo = message;
   }
 });
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message) => {
   if (message.type === "getProductInfo") {
-    sendResponse(productInfo);
+    if (productInfo) {
+      chrome.runtime.sendMessage(productInfo);
+    }
+    else {
+      productInfoRequested = true;
+    }
   }
 });

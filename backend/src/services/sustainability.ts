@@ -12,6 +12,7 @@ async function fetchJsonURL(url: string) {
       return response.data;
    }
    catch (error) {
+      
       console.error("Error fetching data:", error);
       return null;
    }
@@ -19,14 +20,15 @@ async function fetchJsonURL(url: string) {
 
 class SustainabilityService {
 
-   static async getScore(productID: string, params: SustainabilityProductParams): Promise<SustainabilityScoreResponse> {
+   static async getScore(productCode: string, params: SustainabilityProductParams): Promise<SustainabilityScoreResponse> {
+      console.log("Received params:", params);
       var url = "https://personalization.dell.com/psvc/productfeedv4/v4/productfeed?" +
                 "country=" + params.country + "&customerSet=" + params.customerset + "&language=" +
-                params.language + "&segment=" + params.segment +"&productIds=" + productID;
+                params.language + "&segment=" + params.segment +"&productIds=" + productCode;
       const data = await fetchJsonURL(url);
       var score: SustainabilityScoreResponse = {
-         processorModel: "", tdp: 0,
-         perfomancePoints: 0, energyPoints: 0,
+         processorModel: "none", tdp: 0,
+         performancePoints: 0, energyPoints: 0,
          percentile: 0
       };
       try {
@@ -42,7 +44,7 @@ class SustainabilityService {
                const processor = sustainabilityData[score.processorModel];
                if (processor !== undefined) {
                   score.tdp = processor["TDP"];
-                  score.perfomancePoints = processor["Performance Points"];
+                  score.performancePoints = processor["Performance Points"];
                   score.energyPoints = processor["Energy Points"];
                   score.percentile = processor["Percentile"];
                }
