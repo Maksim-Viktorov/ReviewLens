@@ -15,7 +15,6 @@ export class ReviewController extends Controller {
   public async getReviews(@Path() productId: string, @Path() productCode: string,
       @Queries() productParams: SustainabilityProductParams, @Request() request: express.Request): Promise<BackendResponse> {
     try {
-      console.log("Query Params: ", productParams);
       // Step 1: Check if product exists
       const product = await fetchProductById(productId);
       let reviews; // Reviews we will use to perform analysis
@@ -26,17 +25,15 @@ export class ReviewController extends Controller {
 
       // Step 2: Retrieve current score and data 
       if (product) {
-        console.log("product is in database");
-        console.log("last update time:", lastUpdateTime);
+        console.info("Product is in database");
         ({ sentiment_score, review_count, features, sustainability_scores } = product);
 
         // Step 2.a: Fetch new reviews from PowerReviews 
         reviews = await ReviewService.getComments(25, 3, productId, lastUpdateTime);
         // Step 2.b: Filter relevant reviews using OpenAI 
         reviews = await ReviewService.openAIFilter(reviews, request.openAIClient);
-        console.log("reviews:", reviews);
         if (reviews.length === 0) {
-          console.log("No new relevant reviews");
+          console.info("No new relevant reviews");
           return { sentiment_score, confidence_level: Math.min(100, review_count), features, sustainability_scores};
         }
 
@@ -45,7 +42,7 @@ export class ReviewController extends Controller {
         reviews = await ReviewService.getComments(25, 3, productId, NaN);
         reviews = await ReviewService.openAIFilter(reviews, request.openAIClient);
         if (reviews.length === 0) {
-          console.log("Not enough reviews for sentiment analysis");
+          console.info("Not enough reviews for sentiment analysis");
           sustainability_scores = await SustainabilityService.getScore(productCode, productParams);
           return { sentiment_score: 0, confidence_level: 0, features: {}, sustainability_scores};
         }
@@ -86,11 +83,10 @@ export class ReviewController extends Controller {
         }
 
         
-        console.log("modifying product");
+        console.info("New reviews, modifying product");
         await modifyProduct(productId, { sentiment_score, review_count, features: newFeatures });
       } else {
         sustainability_scores = await SustainabilityService.getScore(productCode, productParams);
-        console.log(productId, sentiment_score, review_count, newFeatures, sustainability_scores);
         await createProduct({_id: productId, sentiment_score, review_count, features: newFeatures, sustainability_scores });
       }
 
