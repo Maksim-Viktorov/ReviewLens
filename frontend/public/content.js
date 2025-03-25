@@ -18,7 +18,7 @@ Dell.Metrics = new Proxy(Dell.Metrics, {
     obj[prop] = value;
     console.log("Dell.Metrics." + prop + " = " + value);
     if (prop === "sc") {
-      chrome.runtime.sendMessage("mpnldhkhnhplpckaphnffapfljjaoejh", {
+      chrome.runtime.sendMessage("mpiamihagegfdapmhmeabnllgmjmalfh", {
         type: "setProductInfo",
         params: {
           country: value.country,

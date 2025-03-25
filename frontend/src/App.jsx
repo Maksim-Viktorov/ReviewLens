@@ -170,6 +170,7 @@ function App() {
   }, [activeTab.url]);
 
   useEffect(() => {
+    console.log(product.id, productInfo.params)
     if (product.id && productInfo.params) {
       fetchProductInfo();
     }

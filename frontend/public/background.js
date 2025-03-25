@@ -52,7 +52,7 @@ var productInfoRequested = false;
 
 chrome.runtime.onMessageExternal.addListener((message) => {
   if (message.type === "setProductInfo") {
-    console.log("recieved DellMetrics: ", message);
+    console.log("received DellMetrics: ", message);
     if (productInfoRequested) {
       chrome.runtime.sendMessage(message);
     }
