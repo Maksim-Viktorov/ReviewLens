@@ -17,7 +17,7 @@ async function fetchJsonURL(url: string) {
    }
 }
 
-class SustainabilityService {
+export class SustainabilityService {
 
    static async getScore(productCode: string, params: SustainabilityProductParams): Promise<SustainabilityScoreResponse> {
       console.log("Received params:", params);
