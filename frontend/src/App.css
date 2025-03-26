@@ -22,8 +22,7 @@ h1 {
 }
 
 .features-box {
-  max-height: 100px;
-  overflow: hidden;
+  overflow: hidden;   /* Hide overflow content */
   padding: 10px;
   box-sizing: border-box;
   margin: 10px;
@@ -33,11 +32,6 @@ h1 {
   justify-content: flex-start;
   align-items: center;
   overflow-x: auto; 
-}
-
-.features-box.expanded {
-  max-height: 1000px;
-  overflow: visible;
 }
 
 .expand-icon {

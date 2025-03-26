@@ -1,0 +1,43 @@
+.currentScore,.notScore {
+    padding: 0;
+    color: #ffffff;
+    font-size: 20px;
+    align-content: center;
+}
+
+.notScore {
+    height: 32px;
+    width: 32px;
+    margin-top: 4px;
+}
+
+.currentScore {
+    height: 40px;
+    width: 40px;
+    filter: drop-shadow(0 0 2em #0e0e0e);
+}
+
+.scores {
+    display: inline-flex;
+    justify-content: center;
+}
+
+.A {
+    background-color: #9bc438;
+}
+
+.B {
+    background-color: #f5cd6f;
+}
+
+.C {
+    background-color: #f8a433;
+}
+
+.D {
+    background-color: #e67f01;
+}
+
+.E {
+    background-color: #e4424d;
+}
