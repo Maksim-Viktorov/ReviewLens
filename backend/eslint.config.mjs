@@ -3,7 +3,7 @@ import globals from "globals";
 import tseslint from "@typescript-eslint/eslint-plugin";
 import tseslintParser from "@typescript-eslint/parser";
 import pluginImport from "eslint-plugin-import";
-import eslintPluginJest from "eslint-plugin-jest";  // Add this import
+import eslintPluginJest from "eslint-plugin-jest";
 
 export default [
   // TypeScript source files
@@ -60,26 +60,27 @@ export default [
       ...js.configs.recommended.rules,
     },
   },
-  // Jest Test files (Add configuration for Jest globals)
+  // Jest Test files
   {
-    files: ["src/tests/**/*.ts", "src/tests/**/*.js"],  // Adjust this pattern to your test file locations
+    files: ['src/tests/**/*.ts', 'src/tests/**/*.js'],
     languageOptions: {
-      ecmaVersion: "latest",
-      sourceType: "module",
       globals: {
-        ...globals.node,
-        "jest/globals": true,  // Add Jest globals here
+        jest: "readonly",
+        describe: "readonly",
+        test: "readonly",
+        expect: "readonly",
       },
     },
     plugins: {
-      jest: eslintPluginJest,  // Add the Jest plugin here
+      "@typescript-eslint": tseslint,
+      import: pluginImport,
+      jest: eslintPluginJest,
     },
     rules: {
-      ...js.configs.recommended.rules,
-      "jest/no-disabled-tests": "warn",  // Example of adding Jest-specific linting rules
-      "jest/consistent-test-it": ["error", { "fn": "test" }],
-      "jest/prefer-expect-assertions": "off",
-      "jest/valid-expect": "error",
+      'jest/no-disabled-tests': 'warn',
+      'jest/consistent-test-it': ['error', { fn: 'test' }],
+      'jest/prefer-expect-assertions': 'off',
+      'jest/valid-expect': 'error',
     },
   },
 ];
