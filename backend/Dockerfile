@@ -1,6 +1,11 @@
-FROM node:16
+FROM node:20
 WORKDIR /app
-RUN npm install pnpm
+COPY package.json package-lock.json ./
+RUN npm install
 COPY . .
-EXPOSE 3000
-CMD ["npm", "start"]
+RUN npm install mongoose
+RUN npm install --save-dev @types/mongoose
+RUN npm install dotenv
+RUN npm run build
+EXPOSE 8080
+CMD ["npm", "run", "start"] 
