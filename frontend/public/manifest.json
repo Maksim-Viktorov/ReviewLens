@@ -3,7 +3,7 @@
   "name": "Dell: Review Lense",
   "version": "1.0",
   "description": "A Chrome extension with a React side panel.",
-  "permissions": ["sidePanel", "tabs", "webNavigation", "runtime", "scripting"],
+  "permissions": ["sidePanel", "tabs", "webNavigation", "scripting"],
   "background": {
     "service_worker": "background.js"
   },
@@ -32,7 +32,7 @@
   ],
   "externally_connectable": {
     "matches": ["*://*.dell.com/*"],
-    "ids": ["mpnldhkhnhplpckaphnffapfljjaoejh"]
+    "ids": ["mpiamihagegfdapmhmeabnllgmjmalfh"]
   },
   "host_permissions": ["<all_urls>"]
 }

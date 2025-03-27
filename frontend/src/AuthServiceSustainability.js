@@ -4,8 +4,8 @@ const API_BASE_URL = "http://localhost:8080/api/sustainability";
 
 class AuthServiceSustainability {
 
-   getScore(productID, params) {
-      return axios.get(`${API_BASE_URL}/${productID}`, {
+   getScore(productCode, params) {
+      return axios.get(`${API_BASE_URL}/${productCode}`, {
          params: params,
          headers: { 'Content-Type': 'application/json' }
       });

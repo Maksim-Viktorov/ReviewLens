@@ -6,9 +6,9 @@ import { SustainabilityProductParams } from '@src/interfaces/sustainability';
 @Route('sustainability')
 export class SustainabilityController extends Controller {
 
-  @Get("{productID}")
-  public async getScore(productID: string, @Queries() params: SustainabilityProductParams): Promise<SustainabilityScoreResponse> {
+  @Get("{productCode}")
+  public async getScore(productCode: string, @Queries() params: SustainabilityProductParams): Promise<SustainabilityScoreResponse> {
 
-    return await SustainabilityService.getScore(productID, params);
+    return await SustainabilityService.getScore(productCode, params);
   }
 }
