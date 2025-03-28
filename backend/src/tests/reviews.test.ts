@@ -1,10 +1,16 @@
-import { ReviewService } from '@src/services/reviews';
-import { removeProduct } from "../db/utils/product";
-// import { TextAnalyticsClient} from "@azure/ai-text-analytics";
-//import { request } from 'express';
+import { ReviewService } from '@src/services/reviews'; 
+import { ReviewComment } from '@src/interfaces/reviews'; 
+import { TextAnalyticsClient, AzureKeyCredential} from "@azure/ai-text-analytics"; 
+import OpenAI from 'openai'; 
 
-// jest.mock('@azure/ai-text-analytics');
-// const mockedTextAnalyticsClient = TextAnalyticsClient as jest.MockedClass<typeof TextAnalyticsClient>;
+import { removeProduct } from "../db/utils/product"; 
+
+jest.mock('@azure/ai-text-analytics');
+const mockedTextAnalyticsClient = TextAnalyticsClient as jest.MockedClass<typeof TextAnalyticsClient>;
+const mockedAzureKeyCredential = AzureKeyCredential as jest.MockedClass<typeof AzureKeyCredential>;
+
+jest.mock('openai');
+const mockedOpenAIClient = OpenAI as jest.MockedClass<typeof OpenAI>;
 
 describe('testing getComments', () => {
     test('testing call with precision 16 5690 laptop', async () => {
@@ -12,6 +18,8 @@ describe('testing getComments', () => {
         const size = 25;
         const pages = 3;
         const date = 0;
+
+        removeProduct(productId);
         
         const comments = await ReviewService.getComments(size, pages, productId, date);
 
@@ -575,7 +583,6 @@ describe('testing getComments', () => {
             language: 'en'
           }
         ]);
-        removeProduct(productId);
 
     })
 
@@ -584,6 +591,8 @@ describe('testing getComments', () => {
         const size = 25;
         const pages = 3;
         const date = 0;
+        
+        removeProduct(productId);
         
         const comments = await ReviewService.getComments(size, pages, productId, date);
 
@@ -1130,7 +1139,6 @@ describe('testing getComments', () => {
             language: 'en'
           }
         ]);
-        removeProduct(productId);
     })
 
     test('testing call with incorrect product id', async () => {
@@ -1153,28 +1161,94 @@ describe('testing getComments', () => {
     })
 })
 
-// describe('testing getSentiment', () => {
-//   test('To calculate sentiment score and confidence', async () => {
-//     const fakeComments = [
-//       { text: 'Great product!', id: '1', language: 'en' },
-//       { text: 'Very bad.', id: '2', language: 'en' },
-//     ];
-//     const mockSentimentResponse = [
-//       { sentiment: 'positive', sentences: [{ opinions: [{ target: { text: 'product', sentiment: 'positive' } }] }] },
-//       { sentiment: 'negative', sentences: [{ opinions: [{ target: { text: 'bad', sentiment: 'negative' } }] }] },
-//     ];
+describe('testing getSentiment', () => {
+  test('To calculate sentiment score and confidence', async () => {
+    const fakeComments = [
+      { text: 'Great product!', id: '1', language: 'en' },
+      { text: 'Very bad.', id: '2', language: 'en' },
+    ];
+    const mockSentimentResponse = [
+      { sentiment: 'positive', sentences: [{ opinions: [{ target: { text: 'product', sentiment: 'positive' } }] }] },
+      { sentiment: 'negative', sentences: [{ opinions: [{ target: { text: 'bad', sentiment: 'negative' } }] }] },
+    ];
 
-//     const fakeClient = {
-//       analyzeSentiment: jest.fn().mockResolvedValueOnce(mockSentimentResponse),
-//     };
-//     mockedTextAnalyticsClient.mockImplementationOnce(() => fakeClient as any);
+    const fakeClient = {
+      analyzeSentiment: jest.fn().mockResolvedValueOnce(mockSentimentResponse),
+    };
+    mockedTextAnalyticsClient.mockImplementationOnce(() => fakeClient as any);
+    mockedAzureKeyCredential.mockImplementationOnce(() => fakeClient as any);
     
+    const result = await ReviewService.createSentiment(fakeComments, fakeClient as any);
     
-//     const result = await ReviewService.createSentiment(fakeComments, fakeClient as any);
-    
-//     expect(result.score).toBeGreaterThan(0);
-//     expect(result.confidenceLevel).toBeGreaterThan(0);
-//     expect(result.features).toHaveProperty('product');
-//     expect(result.features).toHaveProperty('bad');
-//   })
-// })
+    expect(result.score).toBeGreaterThan(0);
+    expect(result.confidenceLevel).toBeGreaterThan(0);
+    expect(result.features).toHaveProperty('bad');
+  })
+})
+
+describe('openAIFilter', () => {
+
+  test('testing openAI filtering', async () => {
+    const productId = '1234';
+    let inputReviews: ReviewComment[] = [];
+    inputReviews = [
+      {
+        text: 'This laptop is great for gaming!',
+        id: '1',
+        language: 'en'
+      },
+      {
+        text: 'I really like the battery life of this laptop.',
+        id: '2',
+        language: 'en'
+      },
+      {
+        text: 'I am not sure about the laptop cover material.',
+        id: '3',
+        language: 'en'
+      }, // Irrelevant review
+    ];
+
+    // Mock the OpenAI API response
+    const mockCompletionResponse = {
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({
+              reviews: [
+                {
+                  text: 'This laptop is great for gaming!',
+                  id: '1',
+                  language: 'en'
+                },
+                {
+                  text: 'I really like the battery life of this laptop.',
+                  id: '2',
+                  language: 'en'
+                },
+              ],
+            }),
+          },
+        },
+      ],
+    };
+
+    const fakeChatGPT: any = {
+      chat: {
+        completions: {
+          create: jest.fn(),
+        },
+      },
+    };
+
+    mockedOpenAIClient.mockImplementationOnce(() => fakeChatGPT as any);
+    fakeChatGPT.chat.completions.create.mockResolvedValue(mockCompletionResponse);
+
+    // Call the function with the mocked client
+    const filteredReviews = await ReviewService.openAIFilter(inputReviews, fakeChatGPT, productId);
+    // Assert the filtered reviews
+    expect(filteredReviews).toHaveLength(2); // Should only have the 2 relevant reviews
+    expect(filteredReviews[0].text).toBe('This laptop is great for gaming!');
+    expect(filteredReviews[1].text).toBe('I really like the battery life of this laptop.');
+  });
+});
