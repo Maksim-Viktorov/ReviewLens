@@ -6,7 +6,7 @@
   "author": "SwEng16",
   "scripts": {
     "build": "tsoa spec-and-routes && tsc && tsc-alias && npm run copy-json",
-    "start": "node -r dotenv/config build/index.js",
+    "start": "node --env-file=.env build/index.js",
     "copy-json": "copyfiles -u 1 src/**/*.json build/",
     "lint": "eslint ."
   },
