@@ -1184,10 +1184,53 @@ describe('testing getSentiment', () => {
     expect(result.confidenceLevel).toBeGreaterThan(0);
     expect(result.features).toHaveProperty('bad');
   })
+
+  test('Test with no reviews', async () => {
+    const fakeComments: ReviewComment[] = [];
+    const mockSentimentResponse: never[] = [];
+
+    const fakeClient = {
+      analyzeSentiment: jest.fn().mockResolvedValueOnce(mockSentimentResponse),
+    };
+    mockedTextAnalyticsClient.mockImplementationOnce(() => fakeClient as any);
+    mockedAzureKeyCredential.mockImplementationOnce(() => fakeClient as any);
+    
+    const result = await ReviewService.createSentiment(fakeComments, fakeClient as any);
+    
+    expect(result.score).toBe(NaN);
+    expect(result.confidenceLevel).toBe(0);
+    expect(result.features).toStrictEqual({});
+  })
+
+  test('To calculate with all banned features', async () => {
+    const fakeComments = [
+      { text: 'Great product!', id: '1', language: 'en' },
+      { text: 'Evil computer, despicable!', id: '2', language: 'en' },
+      { text: 'I love dell!', id: '3', language: 'en' },
+      { text: 'Abhorrent delivery', id: '4', language: 'en' },
+    ];
+    const mockSentimentResponse = [
+      { sentiment: 'positive', sentences: [{ opinions: [{ target: { text: 'product', sentiment: 'positive' } }] }] },
+      { sentiment: 'negative', sentences: [{ opinions: [{ target: { text: 'computer', sentiment: 'negative' } }] }] },
+      { sentiment: 'positive', sentences: [{ opinions: [{ target: { text: 'dell', sentiment: 'positive' } }] }] },
+      { sentiment: 'negative', sentences: [{ opinions: [{ target: { text: 'delivery', sentiment: 'negative' } }] }] },
+    ];
+
+    const fakeClient = {
+      analyzeSentiment: jest.fn().mockResolvedValueOnce(mockSentimentResponse),
+    };
+    mockedTextAnalyticsClient.mockImplementationOnce(() => fakeClient as any);
+    mockedAzureKeyCredential.mockImplementationOnce(() => fakeClient as any);
+    
+    const result = await ReviewService.createSentiment(fakeComments, fakeClient as any);
+    
+    expect(result.score).toBeGreaterThan(0);
+    expect(result.confidenceLevel).toBeGreaterThan(0);
+    expect(result.features).toStrictEqual({});
+  })
 })
 
-describe('openAIFilter', () => {
-
+describe('testing openAIFilter', () => {
   test('testing openAI filtering', async () => {
     const productId = '1234';
     let inputReviews: ReviewComment[] = [];
@@ -1203,11 +1246,19 @@ describe('openAIFilter', () => {
         language: 'en'
       },
       {
-        text: 'I am not sure about the laptop cover material.',
+        text: 'Customer service was awful!.',
         id: '3',
         language: 'en'
       }, // Irrelevant review
     ];
+
+    const template = `Given the following array of "reviews", return a JSON object where each "review" is either:
+    - Left the same if all sentences express a sentiment towards the ${productId} laptop and/or its components.
+    - Stripped of sentences that do not provide an opinion on the ${productId} laptop and/or its components.
+    - Removed from the array if none of the sentences express an opinion on the ${productId} laptop and/or its components.
+
+    Reviews:
+    ${JSON.stringify(inputReviews, null, 2)}`;
 
     // Mock the OpenAI API response
     const mockCompletionResponse = {
@@ -1247,8 +1298,190 @@ describe('openAIFilter', () => {
     // Call the function with the mocked client
     const filteredReviews = await ReviewService.openAIFilter(inputReviews, fakeChatGPT, productId);
     // Assert the filtered reviews
+    expect(fakeChatGPT.chat.completions.create).toHaveBeenCalledWith({
+      model: "gpt-4o-mini",
+      temperature: 0.2,
+      messages: [
+        {
+          role: "system",
+          content: "You are a precise text analyzer that extracts only opinions about a product.",
+        },
+        {
+          role: "user",
+          content: template,
+        },
+      ],
+      response_format: { type: "json_object" },
+    });
     expect(filteredReviews).toHaveLength(2); // Should only have the 2 relevant reviews
     expect(filteredReviews[0].text).toBe('This laptop is great for gaming!');
     expect(filteredReviews[1].text).toBe('I really like the battery life of this laptop.');
+  });
+
+  test('testing openAI filtering with no irrelevant reviews', async () => {
+    const productId = '1234';
+    let inputReviews: ReviewComment[] = [];
+    inputReviews = [
+      {
+        text: 'This laptop is great for gaming!',
+        id: '1',
+        language: 'en'
+      },
+      {
+        text: 'I really like the battery life of this laptop.',
+        id: '2',
+        language: 'en'
+      },
+      {
+        text: 'The battery life is top notch!.',
+        id: '3',
+        language: 'en'
+      },
+    ];
+
+    const template = `Given the following array of "reviews", return a JSON object where each "review" is either:
+    - Left the same if all sentences express a sentiment towards the ${productId} laptop and/or its components.
+    - Stripped of sentences that do not provide an opinion on the ${productId} laptop and/or its components.
+    - Removed from the array if none of the sentences express an opinion on the ${productId} laptop and/or its components.
+
+    Reviews:
+    ${JSON.stringify(inputReviews, null, 2)}`;
+
+    // Mock the OpenAI API response
+    const mockCompletionResponse = {
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({
+              reviews: [
+                {
+                  text: 'This laptop is great for gaming!',
+                  id: '1',
+                  language: 'en'
+                },
+                {
+                  text: 'I really like the battery life of this laptop.',
+                  id: '2',
+                  language: 'en'
+                },
+                {
+                  text: 'The battery life is top notch!',
+                  id: '3',
+                  language: 'en'
+                },
+              ],
+            }),
+          },
+        },
+      ],
+    };
+
+    const fakeChatGPT: any = {
+      chat: {
+        completions: {
+          create: jest.fn(),
+        },
+      },
+    };
+
+    mockedOpenAIClient.mockImplementationOnce(() => fakeChatGPT as any);
+    fakeChatGPT.chat.completions.create.mockResolvedValue(mockCompletionResponse);
+
+    // Call the function with the mocked client
+    const filteredReviews = await ReviewService.openAIFilter(inputReviews, fakeChatGPT, productId);
+    // Assert the filtered reviews
+    expect(fakeChatGPT.chat.completions.create).toHaveBeenCalledWith({
+      model: "gpt-4o-mini",
+      temperature: 0.2,
+      messages: [
+        {
+          role: "system",
+          content: "You are a precise text analyzer that extracts only opinions about a product.",
+        },
+        {
+          role: "user",
+          content: template,
+        },
+      ],
+      response_format: { type: "json_object" },
+    });
+    expect(filteredReviews).toHaveLength(3); // Should only have the 3 relevant reviews
+    expect(filteredReviews[0].text).toBe('This laptop is great for gaming!');
+    expect(filteredReviews[1].text).toBe('I really like the battery life of this laptop.');
+    expect(filteredReviews[2].text).toBe('The battery life is top notch!');
+  });
+
+  test('testing openAI filtering with no relevant reviews', async () => {
+    const productId = '1234';
+    let inputReviews: ReviewComment[] = [];
+    inputReviews = [
+      {
+        text: 'Delivery was too long',
+        id: '1',
+        language: 'en'
+      },
+      {
+        text: 'Customer support was very rude',
+        id: '2',
+        language: 'en'
+      },
+      {
+        text: 'I hate leaving reviews!',
+        id: '3',
+        language: 'en'
+      },
+    ];
+
+    const template = `Given the following array of "reviews", return a JSON object where each "review" is either:
+    - Left the same if all sentences express a sentiment towards the ${productId} laptop and/or its components.
+    - Stripped of sentences that do not provide an opinion on the ${productId} laptop and/or its components.
+    - Removed from the array if none of the sentences express an opinion on the ${productId} laptop and/or its components.
+
+    Reviews:
+    ${JSON.stringify(inputReviews, null, 2)}`;
+
+    // Mock the OpenAI API response
+    const mockCompletionResponse = {
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({
+              reviews: [],
+            }),
+          },
+        },
+      ],
+    };
+
+    const fakeChatGPT: any = {
+      chat: {
+        completions: {
+          create: jest.fn(),
+        },
+      },
+    };
+
+    mockedOpenAIClient.mockImplementationOnce(() => fakeChatGPT as any);
+    fakeChatGPT.chat.completions.create.mockResolvedValue(mockCompletionResponse);
+
+    // Call the function with the mocked client
+    const filteredReviews = await ReviewService.openAIFilter(inputReviews, fakeChatGPT, productId);
+    // Assert the filtered reviews
+    expect(fakeChatGPT.chat.completions.create).toHaveBeenCalledWith({
+      model: "gpt-4o-mini",
+      temperature: 0.2,
+      messages: [
+        {
+          role: "system",
+          content: "You are a precise text analyzer that extracts only opinions about a product.",
+        },
+        {
+          role: "user",
+          content: template,
+        },
+      ],
+      response_format: { type: "json_object" },
+    });
+    expect(filteredReviews).toHaveLength(0); // Should have no relevant reviews
   });
 });
