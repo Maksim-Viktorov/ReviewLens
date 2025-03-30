@@ -17,7 +17,7 @@ describe('testing getScore', () => {
         expect(score).toEqual({
             "processorModel": "Intel 1215U",
             "tdp": 15,
-            "perfomancePoints": 5258.5,
+            "performancePoints": 5258.5,
             "energyPoints": 351,
             "percentile": 41
         });
@@ -30,7 +30,7 @@ describe('testing getScore', () => {
         expect(score).toEqual({
             "processorModel": "Intel 155H",
             "tdp": 15,
-            "perfomancePoints": 7926.5,
+            "performancePoints": 7926.5,
             "energyPoints": 528,
             "percentile": 71
         });
@@ -43,7 +43,7 @@ describe('testing getScore', () => {
         expect(score).toEqual({
             "processorModel": "AMD 8540U",
             "tdp": 28,
-            "perfomancePoints": 7632,
+            "performancePoints": 7632,
             "energyPoints": 273,
             "percentile": 26
         });
@@ -54,9 +54,9 @@ describe('testing getScore', () => {
         const score = await SustainabilityService.getScore(productID, params);
 
         expect(score).toEqual({
-            "processorModel": "",
+            "processorModel": "none",
             "tdp": 0,
-            "perfomancePoints": 0,
+            "performancePoints": 0,
             "energyPoints": 0,
             "percentile": 0
         });
