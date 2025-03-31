@@ -1,69 +1,46 @@
-import { Request, Response } from "express";
-
-import Product from "../product.model";
+import {ProductData} from "../product.model";
 
 // Get all products
-export const getAllProducts = async (_: Request, res: Response) => {
+export const fetchAllProducts = async () => {
   try {
-    const products = await Product.find({});
-    res.status(200).json(products);
+    return await ProductData.find({});
   } catch (error) {
-    res.status(500).json({ message: (error as Error).message });
+    throw new Error(error as any);
   }
 };
 
 // Get a single product by ID
-export const getProductById = async (req: Request, res: Response) => {
+export const fetchProductById = async (id: string) => {
   try {
-    const { id } = req.params;
-    const product = await Product.findById(id);
-    if (!product) {
-      res.status(404).json({ message: "Product not found" });
-    }
-    else
-    res.status(200).json(product);
+    return await ProductData.findById(id);
   } catch (error) {
-    res.status(500).json({ message: (error as Error).message });
+    throw new Error(error as any);
   }
 };
 
-// Add a new product. Can add multiple product at the same time if JSON body enclosed in square brackets []
-export const addProduct = async (req: Request, res: Response) => {
+// Add a new product
+export const createProduct = async (productData: any) => {
   try {
-    const product = await Product.create(req.body);
-    res.status(201).json(product);
+    return await ProductData.create(productData);
   } catch (error) {
-    res.status(500).json({ message: (error as Error).message });
+    throw new Error(error as any);
   }
 };
 
 // Update a product by ID
-export const updateProduct = async (req: Request, res: Response) => {
+export const modifyProduct = async (id: string, updateData: any) => {
   try {
-    const { id } = req.params;
-    const product = await Product.findByIdAndUpdate(id, req.body, { new: true });
-    if (!product) {
-      res.status(404).json({ message: "Product not found" });
-    }
-    else
-    res.status(200).json(product);
+    return await ProductData.findByIdAndUpdate(id, updateData, { new: true });
   } catch (error) {
-    res.status(500).json({ message: (error as Error).message });
+    throw new Error(error as any);
   }
 };
 
 // Delete a product by ID
-export const deleteProduct = async (req: Request, res: Response) => {
+export const removeProduct = async (id: string) => {
   try {
-    const { id } = req.params;
-    const deletedProduct = await Product.findByIdAndDelete(id);
-    if (!deletedProduct) {
-      res.status(404).json({ message: "Product not found" });
-    }
-    else
-    res.status(200).json({ message: "Product deleted successfully" });
+    return await ProductData.findByIdAndDelete(id);
   } catch (error) {
-    res.status(500).json({ message: (error as Error).message });
+    throw new Error(error as any);
   }
 };
-

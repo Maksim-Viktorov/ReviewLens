@@ -36,7 +36,19 @@
   },
   "pnpm": {
     "onlyBuiltDependencies": [
-      "esbuild"
+      "core-js",
+      "core-js-pure",
+      "ejs",
+      "es5-ext",
+      "esbuild",
+      "fsevents"
+    ],
+    "ignoredBuiltDependencies": [
+      "core-js",
+      "core-js-pure",
+      "ejs",
+      "es5-ext",
+      "fsevents"
     ]
   }
 }

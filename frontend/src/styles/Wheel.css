@@ -1,7 +1,8 @@
 
 /* Dynamic sizing for the wheel */
 .wheel {      
-    width: 100%;                         
+    width: 90%;  
+    max-width: 200px;                       
     margin: 10px;
     display: flex;
     align-items: center;    

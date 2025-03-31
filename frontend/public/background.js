@@ -43,20 +43,52 @@ chrome.tabs.onActivated.addListener(() => {
 // Listen for tab updates (e.g., navigating within the same tab)
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.status === "complete" && tab.active) {
+    function getProductInfo(extid) {
+      const sc = window.Dell.Metrics.sc;
+      console.log("send Dell Metrics", sc);
+      if (typeof sc === "object") {
+        chrome.runtime.sendMessage(extid, {
+          type: "setProductInfo",
+          params: {
+            country: sc.country,
+            customerset: sc.customerset,
+            language: sc.language,
+            segment: sc.segment
+          }
+        });
+      }
+    };
+    chrome.scripting.executeScript({
+      world: "MAIN",
+      target: { tabId: tabId },
+      func: getProductInfo,
+      args: [chrome.runtime.id]
+    });
     sendActiveTabInfo();
   }
 });
 
-var productInfo = {};
+var productInfo = null;
+var productInfoRequested = false;
 
 chrome.runtime.onMessageExternal.addListener((message) => {
   if (message.type === "setProductInfo") {
+    console.log("received DellMetrics: ", message);
+    if (productInfoRequested) {
+      chrome.runtime.sendMessage(message);
+    }
+    productInfoRequested = false;
     productInfo = message;
   }
 });
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message) => {
   if (message.type === "getProductInfo") {
-    sendResponse(productInfo);
+    if (productInfo) {
+      chrome.runtime.sendMessage(productInfo);
+    }
+    else {
+      productInfoRequested = true;
+    }
   }
 });

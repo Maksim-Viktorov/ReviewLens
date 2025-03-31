@@ -1,6 +1,6 @@
 // import Reviews from '@src/db/models/reviews';
 import {
-  AnalayzeSentimentResponse,
+  SentimentResponse,
   ReviewFeatures,
   ReviewResponse,
 } from '@src/interfaces/reviews';
@@ -12,16 +12,8 @@ import { ReviewComment } from '@src/interfaces/reviews';
 import '@src/interfaces/index';
 import OpenAI from 'openai';
 
-// import Product from '@src/db/product.model';
-
-class ReviewService {
-  static getComments = async (size: number, maxPages: number, productId: string): Promise<ReviewResponse> => {
-    // 
-    // const product = await Product.findById("123");
-    // console.log(product);
-    //
-
-
+export class ReviewService {
+  static getComments = async (size: number, maxPages: number, productId: string, date: number): Promise<ReviewResponse> => {
     const defaultSettings = `${productId}/reviews?apikey=c96a69b4-3ad1-4f2d-b12d-ad426b28f572&_noconfig=true&page_locale=en_IE&sort=Newest`
 
     let maxPage = 0;
@@ -30,6 +22,8 @@ class ReviewService {
 
     while (flag) {
       const customSettings = `&paging.size=${size}&paging.from=${maxPage}`;
+    
+      
       const url = config.powerreviewUrl + defaultSettings + customSettings;
       try {
         const response: any = await axios.get(url);
@@ -50,18 +44,32 @@ class ReviewService {
     }
 
     let allComments: ReviewComment[] = [];
-    for (let i = 0; i < allReviews.length; i++) {
-      allComments = allComments.concat({
-        text: allReviews[i].details.comments,
-        id: `${i}`,
-        language: 'en',
-      });
+    if (!Number.isNaN(date)) {
+      for (let i = 0; i < allReviews.length; i++) {
+        if (allReviews[i].details.updated_date > date) {
+          allComments = allComments.concat({
+            text: allReviews[i].details.headline + " ," + allReviews[i].details.comments, // Added headline as part of text to analyze
+            id: `${i}`,
+            language: 'en',
+          });
+        } else {
+          break; // Exit the loop as soon as we find an outdated review
+        }
+      }
+    }    
+    else{
+      for (let i = 0; i < allReviews.length; i++) {
+        allComments = allComments.concat({
+          text: allReviews[i].details.headline + " ," + allReviews[i].details.comments, // Added headline as part of text to analyze
+          id: `${i}`,
+          language: 'en',
+        });
+      }
     }
-    
     return allComments;
   };
 
-  static createSentiment = async (comments: ReviewComment[], azureClient: TextAnalyticsClient): Promise<AnalayzeSentimentResponse> => {
+  static createSentiment = async (comments: ReviewComment[], azureClient: TextAnalyticsClient): Promise<SentimentResponse> => {
     let results: any = [];
     let pos = 0;
     let neg = 0;
@@ -81,14 +89,67 @@ class ReviewService {
       }
     }
 
-    const features: ReviewFeatures = {};
+    // Synonyms Map: Groups related terms under one common feature name
+    const featureSynonyms: Record<string, string> = {
+      "battery life": "battery",
+      "battery": "battery",
+      "power": "battery",
+      "display": "screen",
+      "screen": "screen",
+      "performance": "speed",
+      "speed": "speed",
+      "durability": "build quality",
+      "build quality": "build quality",
+      "keyboard": "keyboard",
+      "trackpad": "keyboard",
+    };
+
+    // Banned Words: Ignore these words as features
+    const bannedFeatures: Set<string> = new Set([
+      "dell", "delivery", "support", "service", "product",
+      "machine", "laptop", "customer", "company", "staff", "xps", "customer service", 
+      "dell migrate", "dell support", "dell service", "dell customer service", "work", 
+      "computer", "device", "xps", "back end service staff", "purchase", "xps16", "xps15",
+      "xps 16 laptop", "dell support team"
+    ]);
+
+    const features: ReviewFeatures = {};  // This will hold the grouped and weighted features
+
+    // Process results and group by feature name
     for (let i = 0; i < results.length; i++) {
       for (let j = 0; j < results[i].sentences.length; j++) {
         for (let k = 0; k < results[i].sentences[j].opinions.length; k++) {
-          features[results[i].sentences[j].opinions[k].target.text] = results[i].sentences[j].opinions[k].target.sentiment;
+          let targetText = results[i].sentences[j].opinions[k].target.text;
+          const sentiment = results[i].sentences[j].opinions[k].target.sentiment;
+
+          targetText = targetText.toLowerCase();
+          // Map the feature to a canonical name using the synonyms map
+          targetText = featureSynonyms[targetText] || targetText;
+
+          // Skip if the feature is in the banned list
+          if (bannedFeatures.has(targetText)) {
+            continue;
+          }
+
+          // Initialize the feature if not already present
+          if (!features[targetText]) {
+            features[targetText] = {
+              score: 0,
+              review_count: 0,
+            };
+          }
+
+          // Update feature score and review_count based on sentiment
+          const score = sentiment === "positive" ? 1 : sentiment === "negative" ? -1 : 0;
+          const feature = features[targetText];
+
+          // Compute weighted score
+          feature.review_count += 1;
+          feature.score = ((feature.score * feature.review_count) + score) / (feature.review_count + 1);
         }
       }
     }
+
 
     const weightedScore = (pos * 1 + neg * -1) / comments.length;
     const confScore = comments.length >= 100 ? 100 : comments.length;
@@ -99,7 +160,7 @@ class ReviewService {
     };
   };
 
-  static createTestSentiment = async (): Promise<AnalayzeSentimentResponse> => {
+  static createTestSentiment = async (): Promise<SentimentResponse> => {
     const featuresSize = Math.floor(Math.random() * 11)
     const features: any = {}
 
@@ -116,21 +177,19 @@ class ReviewService {
     }
   }
 
-  static openAIFilter = async (comments: ReviewComment[], openAIClient: OpenAI): Promise<ReviewComment[]> => {
-    const productId = "Dell XPS 13";
-    const arr = comments;
+  static openAIFilter = async (comments: ReviewComment[], openAIClient: OpenAI, productId: string): Promise<ReviewComment[]> => {
 
-    let template = `Given the following array of \"reviews\", return an array in json object where each \"review\", after the analysis, is either left the same if all sentences represent a sentiment towards the ${productId} laptop and/or its components, stripped of the sentences that do not give an opinion of the ${productId} laptop and/or its components, remove from array if none of the sentences give an opinion the ${productId} laptop and/or its components`
+    const template = `Given the following array of "reviews", return a JSON object where each "review" is either:
+    - Left the same if all sentences express a sentiment towards the ${productId} laptop and/or its components.
+    - Stripped of sentences that do not provide an opinion on the ${productId} laptop and/or its components.
+    - Removed from the array if none of the sentences express an opinion on the ${productId} laptop and/or its components.
 
-    template += "\n\n[\n\"";
-    for (let i = 0; i < arr.length; i++) {
-      template+= JSON.stringify(arr[i]) + "\", \n\"";
-    }
-    template = template.slice(0, -4);
-    template += "\"\n]\n\n";
+    Reviews:
+    ${JSON.stringify(comments, null, 2)}`;
 
     const completion = await openAIClient.chat.completions.create({
       model: "gpt-4o-mini",
+      temperature: 0.2,
       messages: [
         {
           role: "system",
@@ -144,37 +203,17 @@ class ReviewService {
       response_format: { type: "json_object" },
     });
 
-    let content: any = completion.choices[0].message.content
+    const content: any = completion.choices[0].message.content
 
 
     if (content){
+      console.log(content)
       comments = JSON.parse(content).reviews
     }
 
     return comments;
   }
 
-  static filterFeatures = async (features: ReviewFeatures): Promise<ReviewFeatures> => {
-    const filteredFeatures: ReviewFeatures = {};
-    
-    for (const [key, value] of Object.entries(features)) {
-      if (await ReviewService.isRelevantString(key) && 
-            !filteredFeatures[key.toLowerCase()]) {
-        filteredFeatures[key.toLowerCase()] = value;
-      }
-    }
-
-    return filteredFeatures;
-  }
-
-  private static isRelevantString = async (inputString: string): Promise<boolean> => {
-    const fireList = [
-      "dell", "device", "machine", "laptop",
-      "computer", "pc", "staff", "features",
-    ];
-
-    return !fireList.includes(inputString.toLowerCase());
-  }
 }
 
 export default ReviewService;

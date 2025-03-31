@@ -1,13 +1,11 @@
-FROM node:18.11.0
-
-# create root application folder
+FROM node:20
 WORKDIR /app
-
-# copy source code to /app folder
-COPY . ./
-
-RUN npm i
+COPY package.json package-lock.json ./
+RUN npm install
+COPY . .
+RUN npm install mongoose
+RUN npm install --save-dev @types/mongoose
+RUN npm install dotenv
 RUN npm run build
-RUN npm run start
-
 EXPOSE 8080
+CMD ["npm", "run", "start"] 

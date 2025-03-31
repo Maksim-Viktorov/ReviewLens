@@ -3,6 +3,7 @@ import globals from "globals";
 import tseslint from "@typescript-eslint/eslint-plugin";
 import tseslintParser from "@typescript-eslint/parser";
 import pluginImport from "eslint-plugin-import";
+import eslintPluginJest from "eslint-plugin-jest";
 
 export default [
   // TypeScript source files
@@ -57,6 +58,29 @@ export default [
     },
     rules: {
       ...js.configs.recommended.rules,
+    },
+  },
+  // Jest Test files
+  {
+    files: ['src/tests/**/*.ts', 'src/tests/**/*.js'],
+    languageOptions: {
+      globals: {
+        jest: "readonly",
+        describe: "readonly",
+        test: "readonly",
+        expect: "readonly",
+      },
+    },
+    plugins: {
+      "@typescript-eslint": tseslint,
+      import: pluginImport,
+      jest: eslintPluginJest,
+    },
+    rules: {
+      'jest/no-disabled-tests': 'warn',
+      'jest/consistent-test-it': ['error', { fn: 'test' }],
+      'jest/prefer-expect-assertions': 'off',
+      'jest/valid-expect': 'error',
     },
   },
 ];
