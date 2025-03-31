@@ -404,5 +404,12 @@
     "Performance Points": "",
     "Energy Points": 0,
     "Percentile": 0
+  },
+  "Snapdragon X1E-80-100": {
+    "Processor": "Snapdragon X Elite X1E-80-100",
+    "TDP": 30,
+    "Performance Points": "",
+    "Energy Points": 0,
+    "Percentile": 0
   }
 }
