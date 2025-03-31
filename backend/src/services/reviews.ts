@@ -207,7 +207,7 @@ export class ReviewService {
 
 
     if (content){
-      console.log(content)
+      //console.log(content)
       comments = JSON.parse(content).reviews
     }
 

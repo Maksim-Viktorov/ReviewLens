@@ -1,10 +1,8 @@
 /* eslint-disable no-undef */
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import './App.css';
 import Image from 'react-bootstrap/Image';
 import DellLogo from "./assets/dell-technologies-logo.svg";
-import Up from "./assets/up.svg";
-import Down from "./assets/down.svg";
 import FeatureList from "./components/List";
 import ConfidenceScore from "./components/Score";
 import AuthService from "./AuthService";
@@ -30,6 +28,7 @@ function App() {
   const [loadingData, setLoadingData] = useState(false);
   const [productFound, setProductFound] = useState(false);
   const [productInfo, setProductInfo] = useState({});
+  const hasFetched = useRef(false);
 
   const extractProductInfo = (url) => {
     try {
@@ -111,41 +110,44 @@ function App() {
     }
   };
 
+  const resetProductState = () => {
+    setProduct({       
+      name: "", 
+      id: "", 
+      sentimentScore: 0, 
+      confidenceLevel: 0, 
+      positiveFeatures: [],
+      negativeFeatures: [],
+      neutralFeatures: [],
+      sustainabilityScores: {}
+    });
+    setLoadingData(false);
+    setProductFound(false);
+  };
+
+  // 1. Setup listeners (runs once)
   useEffect(() => {
-    // Reset product when tab changes
+    // Tab change listener
     const handleTabChange = () => {
-      setProduct({       
-        name: "", 
-        id: "", 
-        sentimentScore: 0, 
-        confidenceLevel: 0, 
-        positiveFeatures: [],
-        negativeFeatures: [],
-        neutralFeatures: [],
-        sustainabilityScores: {}});
-      setLoadingData(false);
-      setProductFound(false);
-      setIsExpanded(false);
-    };    
+      resetProductState();
+    };
 
     chrome.tabs?.onActivated.addListener(handleTabChange);
-    
     return () => {
       chrome.tabs?.onActivated.removeListener(handleTabChange);
     };
   }, []);
 
+  // 2. Handle active tab changes (runs when activeTab.url changes)
   useEffect(() => {
-    // Function to request the current active tab
     const requestActiveTab = () => {
       chrome.tabs?.query({ active: true, currentWindow: true }, (tabs) => {
-        if (tabs.length > 0) {
+        if (tabs.length > 0 && tabs[0].url !== activeTab.url) {
           setActiveTab({ url: tabs[0].url, title: tabs[0].title });
         }
       });
     };
 
-    // Listener for messages from the Chrome extension
     const messageListener = (message) => {
       if (message.type === "ACTIVE_TAB_UPDATE" && message.url !== activeTab.url) {
         setActiveTab({ url: message.url, title: message.title });
@@ -156,10 +158,7 @@ function App() {
     };
 
     chrome.runtime.onMessage.addListener(messageListener);
-
-    // Request active tab info on first load
     requestActiveTab();
-
     chrome.runtime.sendMessage({ type: "getProductInfo" });
 
     return () => {
@@ -167,22 +166,36 @@ function App() {
     };
   }, [activeTab.url]);
 
+  // 3. Handle product extraction and data fetching (runs when activeTab.url or productInfo.params changes)
+  useEffect(() => {
+    if (!activeTab.url) return;
+
+    // Reset state when URL changes
+    resetProductState();
+    setLoading(true);
+    setLoadingData(true);
+    setProductFound(false);
+    hasFetched.current = false;
+
+    const extractedProduct = extractProductInfo(activeTab.url);
+    if (extractedProduct) {
+      setProduct(prev => ({
+        ...prev,
+        ...extractedProduct
+      }));
+      setProductFound(true);
+    }
+    setLoading(false);
+  }, [activeTab.url]);
+
+  // 4. Fetch product data when we have all required info
   useEffect(() => {
     console.log(product.id, productInfo.params)
-    if (product.id && productInfo.params) {
+    if (!hasFetched.current && product.id && productInfo.params) {
+      hasFetched.current = true;
       fetchProductInfo();
     }
   }, [product.id, productInfo.params]);
-
-  
-  useEffect(() => {
-    if (activeTab.url) {
-      const extractedProduct = extractProductInfo(activeTab.url);
-      if (extractedProduct) {
-        setProduct(extractedProduct);
-      }
-    }
-  }, [activeTab.url]);
 
 
   return (

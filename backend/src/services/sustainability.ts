@@ -23,7 +23,7 @@ export class SustainabilityService {
    }
 
    static async getScore(productCode: string, params: SustainabilityProductParams): Promise<SustainabilityScoreResponse> {
-      console.log("Received params:", params);
+      //console.log("Received params:", params);
       var url = "https://personalization.dell.com/psvc/productfeedv4/v4/productfeed?" +
                 "country=" + params.country + "&customerSet=" + params.customerset + "&language=" +
                 params.language + "&segment=" + params.segment +"&productIds=" + productCode;
@@ -35,7 +35,7 @@ export class SustainabilityService {
       };
       try {
          const spec = data[0].content.techSpecs.find((spec: any) => spec.techSpecCode === "PROC");
-         console.log("Processor spec:", spec.techSpecDesc);
+         //console.log("Processor spec:", spec.techSpecDesc);
          const masks = [/.*(Intel).*?\si?[3579].*?[-\s](\d\w+)/,
                        /.*(Intel).*?\s([A-Z]\d+)/,
                        /.*(AMD).*?\s[3579].*?\s(\d\w+)/,

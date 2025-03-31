@@ -15,10 +15,15 @@ export class ReviewController extends Controller {
   public async getReviews(@Path() productId: string, @Path() productCode: string,
       @Queries() productParams: SustainabilityProductParams, @Request() request: express.Request): Promise<BackendResponse> {
     try {
+      // Initialize all variables safely
+      let features: ReviewFeatures = {};
+      let sentiment_score = 0;
+      let review_count = 0;
+      let sustainability_scores;
+      
       // Step 1: Check if product exists
       const product = await fetchProductById(productId);
       let reviews; // Reviews we will use to perform analysis
-      let sentiment_score, review_count, features, sustainability_scores;
 
       // Get the last update timestamp (in milliseconds)
       const lastUpdateTime = product ? product.updatedAt.getTime() : 0;
@@ -26,7 +31,7 @@ export class ReviewController extends Controller {
       // Step 2: Retrieve current score and data 
       if (product) {
         console.info("Product is in database");
-        ({ sentiment_score, review_count, features, sustainability_scores } = product);
+        ({ sentiment_score, review_count, features = {}, sustainability_scores } = product);
 
         // Step 2.a: Fetch new reviews from PowerReviews 
         reviews = await ReviewService.getComments(25, 3, productId, lastUpdateTime);
@@ -34,7 +39,7 @@ export class ReviewController extends Controller {
         reviews = await ReviewService.openAIFilter(reviews, request.openAIClient, productId);
         if (reviews.length === 0) {
           console.info("No new relevant reviews");
-          return { sentiment_score, confidence_level: Math.min(100, review_count), features, sustainability_scores};
+          return { sentiment_score, confidence_level: Math.min(100, review_count), features: features || {}, sustainability_scores};
         }
 
       // Step 3: If product doesn't exist, fetch 100 initial reviews and filter them
@@ -62,13 +67,13 @@ export class ReviewController extends Controller {
         review_count = newReviewCount;
       }
 
-      // Step 6: Feature identification and filtering
-      const newFeatures = sentimentAnalysis.features;
+      // Step 6: Feature identification 
+      const newFeatures = sentimentAnalysis.features || {}; 
+      const allFeatures = { ...features, ...newFeatures }; // Merged features
 
       // Step 7: Update database or create new entry 
       if (product) {
-        const allFeatures: ReviewFeatures = { ...product.features ?? {}}; // Copy existing features
-
+        console.info("New reviews, modifying product");
         for (const [key, newFeature] of Object.entries(newFeatures ?? {})) {
           if (allFeatures[key]) {
             // Feature exists → Update score and review count
@@ -81,17 +86,14 @@ export class ReviewController extends Controller {
             allFeatures[key] = newFeature;
           }
         }
-
-        
-        console.info("New reviews, modifying product");
-        await modifyProduct(productId, { sentiment_score, review_count, features: newFeatures });
+        await modifyProduct(productId, { sentiment_score, review_count, features: allFeatures });
       } else {
         sustainability_scores = await SustainabilityService.getScore(productCode, productParams);
-        await createProduct({_id: productId, sentiment_score, review_count, features: newFeatures, sustainability_scores });
+        await createProduct({_id: productId, sentiment_score, review_count, features: allFeatures, sustainability_scores });
       }
 
-      // Step 8: Calculate confidence level and send to frontend
-      return { sentiment_score, features, sustainability_scores, confidence_level: sentimentAnalysis.confidenceLevel };
+      // Step 8: Send data to frontend
+      return { sentiment_score, features: allFeatures || {}, sustainability_scores, confidence_level: sentimentAnalysis.confidenceLevel };
       
     } catch (error) {
       throw new Error(error as string);
