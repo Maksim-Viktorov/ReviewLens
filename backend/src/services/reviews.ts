@@ -157,7 +157,7 @@ export class ReviewService {
 
   static createTestSentiment = async (): Promise<SentimentResponse> => {
     const featuresSize = Math.floor(Math.random() * 11)
-    const features: any = {}
+    let features: any = {}
 
     for (let i = 0; i < featuresSize; i++) {
       features[`${faker.hacker.adjective()}`] = Math.random() < 0.5 ? "positive" : "negative"

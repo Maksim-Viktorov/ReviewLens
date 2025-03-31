@@ -5,7 +5,7 @@ import Cross from "../assets/close-cir.svg";
 
 import '../styles/List.css';
 
-const FeatureList = ({ likedFeatures, neutralFeatures, dislikedFeatures}) => {
+const FeatureList = ({ likedFeatures, dislikedFeatures}) => {
     return(
         <div className='features'>
             {likedFeatures.map((LikedFeature, index) => (
@@ -13,14 +13,9 @@ const FeatureList = ({ likedFeatures, neutralFeatures, dislikedFeatures}) => {
                     <Image className = 'icon' src={Check} alt = 'check icon'/>{LikedFeature}
                 </span>
             ))}
-            {neutralFeatures.map((NeutralFeature, index) => (
-                <span key={index} className='neutralFeatures'>
-                    <Image className = 'icon' src={Cross} alt = 'cross icon'/>{NeutralFeature}
-                </span>
-            ))}
             {dislikedFeatures.map((DislikedFeature, index) => (
-                <span key={index} className='dislikedFeature'>
-                    <Image className = 'icon' src={Cross} alt = 'cross icon'/>{DislikedFeature}
+                <span key={index} className='dislikedFeature' data-testid={`disliked-feature-${index}`}>
+                    <Image className='icon' src={Cross} alt='cross icon' />{DislikedFeature}
                 </span>
             ))}
         </div>
@@ -28,9 +23,8 @@ const FeatureList = ({ likedFeatures, neutralFeatures, dislikedFeatures}) => {
 }
 
 FeatureList.propTypes = {
-  likedFeatures: PropTypes.arrayOf(PropTypes.string).isRequired,
-  dislikedFeatures: PropTypes.arrayOf(PropTypes.string).isRequired,
+    likedFeatures: PropTypes.arrayOf(PropTypes.string).isRequired,
+    dislikedFeatures: PropTypes.arrayOf(PropTypes.string).isRequired,
 };
-
 
 export default FeatureList;

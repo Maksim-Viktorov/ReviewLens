@@ -1,11 +1,12 @@
-FROM node:18 AS build
+FROM node:20 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm install pnpm
+RUN npm install -g npm@11.1.0
+RUN npm install -g pnpm
+RUN pnpm install
+RUN pnpm install "prop-types"
 COPY . .
-RUN npm run build
+RUN pnpm run build
 
-FROM nginx:alpine
-COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 5173
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["pnpm", "run", "dev", "--host"]

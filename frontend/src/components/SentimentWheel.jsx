@@ -4,8 +4,8 @@ import '../styles/Wheel.css';
 
 const SentimentWheel = ({percentage}) => {
     return (
-        <div className="wheel">
-            <CircularProgressbar value={percentage} text={`${percentage}%`} />
+        <div className="wheel" data-testid='sentimental-wheel'>
+            <CircularProgressbar value={percentage} text={`${percentage}%`}/>
         </div>
     );
 }

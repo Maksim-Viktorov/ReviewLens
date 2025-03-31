@@ -33,7 +33,28 @@ function App() {
   const [productInfo, setProductInfo] = useState({});
   const toggleBox = () => setIsExpanded(!isExpanded); 
 
-  // From the url extract the product name and product id
+  const [score, setScore] = useState(0);
+  const [posFeatures, setPosFeatures] = useState([]);
+  const [negFeatures, setNegFeatures] = useState([]);
+  const [confScore, setConfScore] = useState(0);
+
+  const getSustainabilityScore = async () => {
+    const productInfo = await new Promise((resolve, reject) => {
+      chrome.runtime?.sendMessage({ type: "getProductInfo" }, (response) => {
+        if (response) {
+          resolve(response);
+        } else {
+          reject("Product info not found");
+        }
+      });
+    });
+    const response = await AuthServiceSustainability.getScore(
+      productInfo.productID, productInfo.params
+    );
+    console.log("Sustainability score:", response.data);
+    return response.data;
+  }
+
   const extractProductInfo = (url) => {
     try {
       setProductFound(false);
@@ -158,7 +179,7 @@ function App() {
       }
     };
 
-    chrome.runtime.onMessage.addListener(messageListener);
+    chrome.runtime?.onMessage.addListener(messageListener);
 
     // Request active tab info on first load
     requestActiveTab();
