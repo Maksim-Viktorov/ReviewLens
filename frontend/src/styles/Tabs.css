@@ -1,32 +1,66 @@
+.tabsParentElement{
+  width: 95%;
+}
+
 .tabs {
     display: flex;
     background-color: #0468A1;
     align-items: center;
     border-radius: 1cm;
-    justify-content: center; /*make the content center properly*/
+    justify-content: center;
+    width: 90%;
+}
+
+.tabsTitle{
+  font-size: 18px;
+  font-weight: 640;
+  text-align: left; 
 }
   
-  .tab {
-    padding: 10px 20px;
-    cursor: pointer;
-    color: #ffffff;
-    background-color: #0D76B2;
-    margin: 8px;
-    border-radius: 1cm;
-    width: 16%;
-  }
-  
-  .tab.active {
-    background-color: #ffffff;
-    color: #0468A1;
-  }
+.tab {
+  padding: 10px 20px;
+  cursor: pointer;
+  color: #ffffff;
+  background-color: #0D76B2;
+  margin: 8px;
+  border-radius: 1cm;
+  width: 40%;
+  flex-grow: 1;
+}
 
-  .tab:hover{ 
-    transform: translateY(-4px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  }
-  
-  .tab-content {
-    padding: 20px;
-  }
+.tab.active {
+  background-color: #ffffff;
+  color: #0468A1;
+}
+
+.tab:hover{ 
+  transform: translateY(-4px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.tab-content {
+  padding-right: 20px;
+  padding-left: 20px;
+  padding-bottom: 20px;
+  height: 120px;
+}
+
+.infoButton {
+  top: 0;
+  right: 0;
+  transform: translate(50%, 100%);
+  position:relative;
+}
+
+.one{
+  z-index: 3;
+}
+
+.two{
+  z-index: 2;
+}
+
+.three{
+  z-index: 1;
+}
   

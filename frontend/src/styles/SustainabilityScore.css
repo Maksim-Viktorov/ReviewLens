@@ -17,9 +17,10 @@
     filter: drop-shadow(0 0 2em #0e0e0e);
 }
 
-.scores {
+.scoreSustainable {
     display: inline-flex;
     justify-content: center;
+    
 }
 
 .A {
