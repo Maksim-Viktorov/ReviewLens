@@ -202,7 +202,7 @@ function App() {
           <div className="wheel-container">
             <SentimentWheel percentage={Math.round(product.sentimentScore)} />
             <div className="info-button-wrapper">
-              <InfoButton />
+              <InfoButton informationText="The sentiment analysis of this product is based on the reviews left by other users."/>
             </div>
           </div>
           <ConfidenceScore Score={product.confidenceLevel} />
@@ -210,7 +210,8 @@ function App() {
               <FeatureList likedFeatures={product.positiveFeatures} neutralFeatures={product.neutralFeatures} dislikedFeatures={product.negativeFeatures} />
           </div>
           {/* dummy values for sustainability tabs, fill in actual scores */}
-          <SustainabilityTabs overallScore={79} energyEfficiencyScore={54} energyConsumptionScore={0} otherScore={42}/>
+          <SustainabilityTabs overallScore={product.sustainabilityScores.percentile} tdp={product.sustainabilityScores.tdp} energyPoints={product.sustainabilityScores.energyPoints} performancePoints={product.sustainabilityScores.performancePoints}/>
+          {/* <SustainabilityTabs overallScore={20} tdp={40} energyPoints={60} performancePoints={80}/> */}
         </div>
       )}
       {loadingData && (

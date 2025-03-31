@@ -26,7 +26,7 @@ const SustainabilityScore = ({score}) => {
     const currentLetter = currentScore();
 
     return (
-        <div className='scores'>
+        <div className='scoreSustainable'>
             <span className= {`A ${currentLetter==='A'?'currentScore':'notScore'}`}>
                 A
             </span>

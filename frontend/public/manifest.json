@@ -32,7 +32,7 @@
   ],
   "externally_connectable": {
     "matches": ["*://*.dell.com/*"],
-    "ids": ["mpiamihagegfdapmhmeabnllgmjmalfh"]
+    "ids": ["lhngdhekjiihpjhfmfahbkkmmkimndnf"]
   },
   "host_permissions": ["<all_urls>"]
 }

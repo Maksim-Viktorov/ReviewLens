@@ -2,8 +2,9 @@ import { useState } from "react";
 import Button from "react-bootstrap/Button";
 import InfoIcon from "../assets/info-button.svg";
 import "../styles/InfoButton.css";
+import PropTypes from "prop-types";
 
-const InfoButton = () => {
+const InfoButton = ({informationText}) => {
   const [showInfo, setShowInfo] = useState(false);
 
   const handleClick = () => {
@@ -21,11 +22,15 @@ const InfoButton = () => {
       </Button>
       {showInfo && (
         <div className="info-box">
-          The sentiment analysis of this product is based on the reviews left by other users.
+          {informationText}
         </div>
       )}
     </div>
   );
+};
+
+InfoButton.propTypes = {
+  informationText: PropTypes.string.isRequired
 };
 
 export default InfoButton;
