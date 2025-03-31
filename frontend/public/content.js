@@ -10,25 +10,3 @@ window.addEventListener("message", (event) => {
     });
   }
 });
-
-Dell = typeof Dell === "object" ? Dell : {};
-Dell.Metrics = typeof Dell.Metrics === "object" ? Dell.Metrics : {};
-Dell.Metrics = new Proxy(Dell.Metrics, {
-  set(obj, prop, value) {
-    obj[prop] = value;
-    console.log("Dell.Metrics." + prop + " = " + value);
-    if (prop === "sc") {
-      chrome.runtime.sendMessage("lhngdhekjiihpjhfmfahbkkmmkimndnf", {
-        type: "setProductInfo",
-        params: {
-          country: value.country,
-          customerset: value.customerset,
-          language: value.language,
-          segment: value.segment
-        }
-      });
-      Dell.Metrics = obj;
-    }
-    return true;
-  }
-});
