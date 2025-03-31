@@ -1,12 +1,10 @@
-
-/* Dynamic sizing for the wheel */
-.wheel {      
-    width: 90%;  
-    max-width: 200px;                       
+.wheel {
+    width: 90%;
+    max-width: 180px;
     margin: 10px;
     display: flex;
-    align-items: center;    
-    justify-content: center; 
+    align-items: center;
+    justify-content: center;
     height: auto; 
 }
 
@@ -14,4 +12,3 @@
     width: 40vw;              /* Make it 60% of viewport width */
     height: 40vw;             /* Same as width to keep it circular */
 }
-  

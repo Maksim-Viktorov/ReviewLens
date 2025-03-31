@@ -18,6 +18,9 @@ async function fetchJsonURL(url: string) {
 }
 
 export class SustainabilityService {
+   static normalizeValue(value: number, min: number, max: number): number {
+      return max !== min ? (value - min) / (max - min) : 0;
+   }
 
    static async getScore(productCode: string, params: SustainabilityProductParams): Promise<SustainabilityScoreResponse> {
       console.log("Received params:", params);
@@ -47,6 +50,23 @@ export class SustainabilityService {
                   score.performancePoints = processor["Performance Points"];
                   score.energyPoints = processor["Energy Points"];
                   score.percentile = processor["Percentile"];
+                  
+                  // Get min and max values for normalization
+                  const tdpValues = Object.values(sustainabilityData).map((p: any) => p["TDP"]);
+                  const perfValues = Object.values(sustainabilityData).map((p: any) => p["Performance Points"]);
+                  const energyValues = perfValues.map((p, i) => p / tdpValues[i]);
+
+                  const minTDP = Math.min(...tdpValues);
+                  const maxTDP = Math.max(...tdpValues);
+                  const minPerf = Math.min(...perfValues);
+                  const maxPerf = Math.max(...perfValues);
+                  const minEnergy = Math.min(...energyValues);
+                  const maxEnergy = Math.max(...energyValues);
+
+                  // Normalize
+                  score.tdp = 1-(this.normalizeValue(score.tdp, minTDP, maxTDP));
+                  score.performancePoints = this.normalizeValue(score.performancePoints, minPerf, maxPerf);
+                  score.energyPoints = this.normalizeValue(score.energyPoints, minEnergy, maxEnergy);
                }
                break;
             }

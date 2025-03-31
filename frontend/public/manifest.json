@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Dell: Review Lense",
+  "name": "Dell: Review Lens",
   "version": "1.0",
   "description": "A Chrome extension with a React side panel.",
   "permissions": ["sidePanel", "tabs", "webNavigation", "scripting"],

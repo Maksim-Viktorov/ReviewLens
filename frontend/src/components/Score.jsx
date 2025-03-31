@@ -7,10 +7,9 @@ const ConfidenceScore = ({Score}) => {
             <span className='score'>
                 {Score}%
             </span>
-            <span className='text'>
-                Confidence Score
-            </span>
+            <p className='text'><strong>Confidence Level    (based on review volume)</strong></p>
         </div>
+
     );
 }
 

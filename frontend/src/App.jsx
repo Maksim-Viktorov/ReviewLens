@@ -29,34 +29,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [productFound, setProductFound] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false); 
   const [productInfo, setProductInfo] = useState({});
-  const toggleBox = () => setIsExpanded(!isExpanded); 
-
-  const [score, setScore] = useState(0);
-  const [posFeatures, setPosFeatures] = useState([]);
-  const [negFeatures, setNegFeatures] = useState([]);
-  const [confScore, setConfScore] = useState(0);
-
-  const getSustainabilityScore = async () => {
-    const productInfo = await new Promise((resolve, reject) => {
-      chrome.runtime.sendMessage({ type: "getProductInfo" }, (response) => {
-        resolve(response);
-      });
-    });
-    if (!productInfo)
-      return null;
-    try {
-      const response = await AuthServiceSustainability.getScore(
-        productInfo.productID, productInfo.params
-      );
-      console.log("Sustainability score:", response.data);
-      return response.data;
-    } catch (error) {
-      console.error("Error fetching sustainability score:", error);
-      return null;
-    }
-  }
 
   const extractProductInfo = (url) => {
     try {
@@ -201,6 +174,7 @@ function App() {
     }
   }, [product.id, productInfo.params]);
 
+  
   useEffect(() => {
     if (activeTab.url) {
       const extractedProduct = extractProductInfo(activeTab.url);
@@ -223,17 +197,22 @@ function App() {
       </h1>
       {!loadingData && (
         <div className="sentiment-components">
-          <div className="wheel-container">
-            <SentimentWheel percentage={Math.round(product.sentimentScore)} />
-            <div className="info-button-wrapper">
-              <InfoButton informationText="The sentiment analysis of this product is based on the reviews left by other users."/>
+          <div className="wheel-with-text">
+            <div className="wheel-container">
+              <SentimentWheel percentage={Math.round(product.sentimentScore)} />
+              <div className="info-button-wrapper">
+                <InfoButton informationText="This score is calculated by performing a sentiment analysis of the reviews left by users using Azure AI by Microsoft."/>
+              </div>
             </div>
+            <strong>Users that believe this product is satisfactory.</strong>
           </div>
-          <ConfidenceScore Score={product.confidenceLevel} />
-          <div className={`features-box ${isExpanded ? 'expanded' : ''}`}>
+
+          <ConfidenceScore Score={product.confidenceLevel} className='confidence-score' />
+          <div className='features-box'>
               <FeatureList likedFeatures={product.positiveFeatures} neutralFeatures={product.neutralFeatures} dislikedFeatures={product.negativeFeatures} />
-          </div>
-          {/* dummy values for sustainability tabs, fill in actual scores */}
+          </div> 
+          {/* dummy values for sustainability tabs, fill in actual scores */
+            console.log(product.sustainabilityScores.percentile, product.sustainabilityScores.tdp, product.sustainabilityScores.energyPoints, product.sustainabilityScores.performancePoints)}
           <SustainabilityTabs overallScore={product.sustainabilityScores.percentile} tdp={product.sustainabilityScores.tdp} energyPoints={product.sustainabilityScores.energyPoints} performancePoints={product.sustainabilityScores.performancePoints}/>
           {/* <SustainabilityTabs overallScore={20} tdp={40} energyPoints={60} performancePoints={80}/> */}
         </div>

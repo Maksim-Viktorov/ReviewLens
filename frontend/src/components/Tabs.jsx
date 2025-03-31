@@ -12,7 +12,7 @@ const SustainabilityTabs =({overallScore, tdp, energyPoints, performancePoints})
   
   return (
     <div className ="tabsParentElement">
-      <div className="tabsTitle">Sustainability Scores:</div>
+      <div className="tabsTitle">Sustainability Performance</div>
       <Container>
         <Row>
           <div className="tabs">
@@ -26,26 +26,24 @@ const SustainabilityTabs =({overallScore, tdp, energyPoints, performancePoints})
           {/* the contents of the tabs is below */}
           <div className="tab-content">
             {key === 'one' && <div>
-              <div className='infoButton'>
-              <InfoButton informationText= {`This product has a sustainability score that ranks higher than ${overallScore}% of other CPUs. The higher the score, the more efficient the product and the more environmentally friendly it is.`}/>
-              </div>
               <SustainabilityScore score ={overallScore}/>
+              <p>This product has a sustainability score that ranks higher than {overallScore}% of other CPUs. The higher the score, the more efficient the product and the more environmentally friendly it is.</p>
               </div>}
 
             {key === 'two' && <div>
               
               <div className='tdp'>
                 <div className={`infoButton ${'one'}`}>
-                  <InfoButton informationText="The TDP score indicates how many Watts of power the CPU can generate and cool efficiently."/>
+                  <InfoButton informationText="The TDP score indicates how many Watts of power the CPU can generate and cool efficiently. The lower the Watts, the higher the score."/>
                 </div>
                 <div>
-                  Thermal Design Power (Watts)
+                  Thermal Design Power
                 </div>
                 <IndividualScore score ={tdp}/>
               </div>
               <div className='energyBenchmark'>
               <div className={`infoButton ${'two'}`}>
-                  <InfoButton informationText="The energy consumption benchmark is a measure of how efficiently energy is used within a CPU, the more efficient, the better."/>
+                  <InfoButton informationText="The Geekbench 5 Multi-Core benchmark is a measure of how efficiently energy is used within a CPU, the more efficient, the better."/>
                 </div>
                 <div>
                   Energy Consumption Benchmark
@@ -54,7 +52,7 @@ const SustainabilityTabs =({overallScore, tdp, energyPoints, performancePoints})
               </div>
               <div className='performancePoints'>
               <div className={`infoButton ${'three'}`}>
-                  <InfoButton informationText="The performance score measures how well a CPU runs, by measuring the number of tasks performed in a certain period of time."/>
+                  <InfoButton informationText="The performance score measures how well a CPU runs, by measuring the number of tasks performed in a certain period of time. This number is obtained by dividing the benchmark points by the TDP (watts)."/>
                 </div>
                 <div>
                   Performance Points

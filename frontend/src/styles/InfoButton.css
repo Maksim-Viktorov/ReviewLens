@@ -14,6 +14,7 @@
   width: 20px;
   height: 20px;
   filter: brightness(0.8);
+  transition: filter var(--transition-speed);
 }
 
 .info-button:hover .info-icon {
@@ -24,8 +25,8 @@
   position: absolute;
   top: 100%;
   transform: translate(-85%);
-  background-color: #333;
-  color: #fff;
+  background-color: var(--text-dark);
+  color: var(--text-light);
   border-radius: 4px;
   padding: 8px;
   font-size: 14px;
@@ -33,5 +34,5 @@
   text-align: start;
   margin-top: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  z-index: 20; 
+  z-index: 20;
 }
