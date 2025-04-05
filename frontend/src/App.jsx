@@ -22,12 +22,15 @@ function App() {
       positiveFeatures: [],
       negativeFeatures: [],
       neutralFeatures: [],
-      sustainabilityScores: {}
+      sustainabilityScores: {},
+      noReviews: false
     });
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [productFound, setProductFound] = useState(false);
   const [productInfo, setProductInfo] = useState({});
+  const [timeoutReached, setTimeoutReached] = useState(false);
+  let timeoutId = null;
   const hasFetched = useRef(false);
 
   const extractProductInfo = (url) => {
@@ -64,9 +67,22 @@ function App() {
     try {
       const response = await AuthService.getProductInfo(product.id, product.code, productInfo.params);
       console.log("API Response:", response);
-  
+
       const features = response.data.features;
   
+      const sentiment = response.data.sentiment_score;
+      const confidence = response.data.confidence_level;
+
+      if (sentiment === 0 && confidence === 0 && Object.keys(response.data.features || {}).length === 0) 
+      {
+        setProduct(prev => ({
+          ...prev,
+          noReviews: true
+        }));
+        setLoading(false);
+        setLoadingData(false);
+        return;
+      }
       // Convert features object into an array with { feature, score, review_count }
       const featureArray = Object.keys(features).map(feature => ({
         feature,
@@ -105,6 +121,7 @@ function App() {
         sustainabilityScores: response.data.sustainability_scores
       }));
       setLoadingData(false);
+      setLoading(false);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -123,6 +140,7 @@ function App() {
     });
     setLoadingData(false);
     setProductFound(false);
+    setTimeoutReached(false);
   };
 
   // 1. Setup listeners (runs once)
@@ -185,7 +203,6 @@ function App() {
       }));
       setProductFound(true);
     }
-    setLoading(false);
   }, [activeTab.url]);
 
   // 4. Fetch product data when we have all required info
@@ -194,9 +211,30 @@ function App() {
     if (!hasFetched.current && product.id && productInfo.params) {
       hasFetched.current = true;
       fetchProductInfo();
+      clearTimeout(timeoutId);
     }
   }, [product.id, productInfo.params]);
 
+  useEffect(() => {
+    // Clear timeout if params are already available
+    if (productInfo.params && !timeoutReached) {
+      clearTimeout(timeoutId);
+    }
+
+    const timeoutId = setTimeout(() => {
+      setTimeoutReached(true); // Set the flag indicating timeout has reached
+    }, 40000); // 40 seconds
+  
+    // Check if params are available, if not, prompt user to reload
+    if (!productInfo.params && !timeoutReached) {
+      setLoading(false);
+      setLoadingData(false);
+    }
+  
+    return () => {
+      clearTimeout(timeoutId); // Clean up timeout on effect cleanup
+    };
+  }, [productInfo.params, timeoutReached]);
 
   return (
     <div className="container">
@@ -208,7 +246,10 @@ function App() {
       <h1>
         {product.name || "No product detected"}
       </h1>
-      {!loadingData && (
+      {!loadingData && product.noReviews && (
+        <h3>Not enough reviews to calculate a score.</h3>
+      )}
+      {!loadingData && !product.noReviews && (
         <div className="sentiment-components">
           <div className="wheel-with-text">
             <div className="wheel-container">
@@ -224,14 +265,18 @@ function App() {
           <div className='features-box'>
               <FeatureList likedFeatures={product.positiveFeatures} neutralFeatures={product.neutralFeatures} dislikedFeatures={product.negativeFeatures} />
           </div> 
-          {/* dummy values for sustainability tabs, fill in actual scores */
-            console.log(product.sustainabilityScores.percentile, product.sustainabilityScores.tdp, product.sustainabilityScores.energyPoints, product.sustainabilityScores.performancePoints)}
+          </div>
+      )}
+      {!loadingData && (
           <SustainabilityTabs overallScore={product.sustainabilityScores.percentile} tdp={product.sustainabilityScores.tdp} energyPoints={product.sustainabilityScores.energyPoints} performancePoints={product.sustainabilityScores.performancePoints}/>
-          {/* <SustainabilityTabs overallScore={20} tdp={40} energyPoints={60} performancePoints={80}/> */}
-        </div>
       )}
       {loadingData && (
         <h3>Calculating the score...</h3>
+      )}
+      {loadingData && timeoutReached && (
+          <div className="alert">
+            <h3>It seems like the data is taking longer than expected. Please reload the page.</h3>
+          </div>
       )}
       </> }
     </div>

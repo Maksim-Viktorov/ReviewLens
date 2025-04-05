@@ -20,7 +20,7 @@ const SustainabilityTabs =({overallScore, tdp, energyPoints, performancePoints})
       <div className="tabsTitle">Sustainability Performance</div>
       { !displayScores && (
         <div className="no-scores">
-          Unfortunately there isn&apost enough information to display the sustainability performance of this product 
+          Unfortunately there isn&#39;t enough information to display the sustainability performance of this product. 
         </div>)
       }
       {
