@@ -190,7 +190,7 @@ function App() {
 
   // 4. Fetch product data when we have all required info
   useEffect(() => {
-    console.log(product.id, productInfo.params)
+    console.log("Sending request to the backend with params: ", product.id, productInfo.params)
     if (!hasFetched.current && product.id && productInfo.params) {
       hasFetched.current = true;
       fetchProductInfo();
