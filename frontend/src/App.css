@@ -1,19 +1,39 @@
+/* Global Styles */
+:root {
+  --primary-color: #0468A1;
+  --secondary-color: #0D76B2;
+  --highlight-color: #0063B8;
+  --text-light: #ffffff;
+  --text-dark: #333;
+  --bg-light: #E9F5CE;
+  --bg-danger: #BB2A33;
+  --bg-warning: #E67F01;
+  --transition-speed: 0.3s;
+}
+
+body {
+  font-family: Arial, sans-serif;
+}
+
+html{
+  max-width: 600px;
+}
+
+/* Logo & Container */
 #root {
-  max-width: 1280px;
   margin: 0 auto;
   text-align: center;
   padding: 0.9em;
 }
 
 h1 {
-  font-size: 2.2rem;
-  margin-bottom: 30px;
+  font-size: 2rem;
+  margin-bottom: 25px;
 }
 
 .logo {
-  height: 1em;
+  height: 0.8em;
   padding: 10px;
-  will-change: filter;
   transition: filter 300ms;
 }
 
@@ -21,77 +41,32 @@ h1 {
   filter: drop-shadow(0 0 2em #646cffaa);
 }
 
-.features-box {
-  overflow: hidden;   /* Hide overflow content */
-  padding: 10px;
-  box-sizing: border-box;
-  margin: 10px;
-  transition: max-height 0.6s ease-out;
-  width: 100%;
-  display: grid;
-  justify-content: flex-start;
-  align-items: center;
-  overflow-x: auto; 
-}
-
-.expand-icon {
-  width: 14px;
-  height: auto;
-}
-
-.expand-button {
-  margin-top: 10px;
-  background: none;
-  cursor: pointer;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-}
-
-.expand:focus {
-  outline: none;
-}
-
-.expand-box {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.expand-text {
-  font-size: 14px;
-  font-weight: bold;
-}
-
 .sentiment-components {
   display: flex;
   flex-direction: row; 
+  justify-content: center;
   align-items: center;
   gap: 20px;
   flex-wrap: wrap;
-}
-
-.wheel-container {
-  position: relative;
-  display: inline-block;
-  max-width: 100%;
 }
 
 .info-button-wrapper {
   position: absolute;
   top: 0;
   right: 0;
-  transform: translate(50%, -50%);
+  transform: translate(20%, -20%);
   z-index: 10;
 }
 
-@media (max-width: 768px) {
-  .sentiment-components {
-    flex-direction: column; 
-    gap: 10px; 
-  }
-
-  .expand-button {
-    width: auto;
-  }
+.wheel-with-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
+
+.wheel-container {
+  position: relative;
+  max-width: 100%;
+}
+

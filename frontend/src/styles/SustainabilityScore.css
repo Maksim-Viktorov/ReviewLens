@@ -1,8 +1,9 @@
 .currentScore,.notScore {
     padding: 0;
-    color: #ffffff;
     font-size: 20px;
+    color: var(--text-light);
     align-content: center;
+    justify-content: center;
 }
 
 .notScore {
@@ -17,27 +18,13 @@
     filter: drop-shadow(0 0 2em #0e0e0e);
 }
 
-.scores {
+.scoreSustainable {
     display: inline-flex;
     justify-content: center;
 }
-
-.A {
-    background-color: #9bc438;
-}
-
-.B {
-    background-color: #f5cd6f;
-}
-
-.C {
-    background-color: #f8a433;
-}
-
-.D {
-    background-color: #e67f01;
-}
-
-.E {
-    background-color: #e4424d;
-}
+  
+.A { background-color: #9bc438; }
+.B { background-color: #f5cd6f; }
+.C { background-color: #f8a433; }
+.D { background-color: var(--bg-warning); }
+.E { background-color: var(--bg-danger); }

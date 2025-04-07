@@ -1,7 +1,7 @@
-.scores {
+.scoreIndividual {
     display: inline-flex;
     justify-content: center;
-    width: 100%;
+    width: 90%;
 }
 
 .fill, .blank{
@@ -10,18 +10,15 @@
     height: 8px;
 }
 
-.fill{
-    background-color: #0063B8;
+.fill {
+    background-color: var(--highlight-color);
 }
 
-.blank{
-    background-color: #ffffff;
+.blank {
+    background-color: var(--text-light);
 }
 
-.text{
-    justify-content: space-between;
-}
 
 .poor, .excellent{
-    font-size: 12px;
+    font-size: 13px;
 }

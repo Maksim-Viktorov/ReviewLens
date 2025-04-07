@@ -1,21 +1,27 @@
 import Image from 'react-bootstrap/Image';
 import PropTypes from "prop-types";
-import Check from "../assets/alert-check-cir.svg";
-import Cross from "../assets/close-cir.svg";
+import UpArrow from "../assets/arrow-up.svg";
+import DownArrow from "../assets/arrow-down.svg";
 
 import '../styles/List.css';
 
 const FeatureList = ({ likedFeatures, dislikedFeatures}) => {
     return(
         <div className='features'>
+            <div className="featuresTitle">Customer Feedback by Feature</div>
             {likedFeatures.map((LikedFeature, index) => (
                 <span key={index} className='likedFeature'>
-                    <Image className = 'icon' src={Check} alt = 'check icon'/>{LikedFeature}
+                    <Image className = 'icon' src={UpArrow} alt = 'check icon'/>{LikedFeature}
+                </span>
+            ))}
+            {neutralFeatures.map((NeutralFeature, index) => (
+                <span key={index} className='neutralFeature'>
+                    {/* <Image className = 'icon' src={RightArrow} alt = 'line in circle icon'/>*/}{NeutralFeature}
                 </span>
             ))}
             {dislikedFeatures.map((DislikedFeature, index) => (
                 <span key={index} className='dislikedFeature' data-testid={`disliked-feature-${index}`}>
-                    <Image className='icon' src={Cross} alt='cross icon' />{DislikedFeature}
+                    <Image className='icon' src={DownArrow} alt='cross icon' />{DislikedFeature}
                 </span>
             ))}
         </div>

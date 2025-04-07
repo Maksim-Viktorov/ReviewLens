@@ -1,10 +1,8 @@
 /* eslint-disable no-undef */
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import './App.css';
 import Image from 'react-bootstrap/Image';
 import DellLogo from "./assets/dell-technologies-logo.svg";
-import Up from "./assets/up.svg";
-import Down from "./assets/down.svg";
 import FeatureList from "./components/List";
 import ConfidenceScore from "./components/Score";
 import AuthService from "./AuthService";
@@ -24,36 +22,16 @@ function App() {
       positiveFeatures: [],
       negativeFeatures: [],
       neutralFeatures: [],
-      sustainabilityScores: {}
+      sustainabilityScores: {},
+      noReviews: false
     });
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [productFound, setProductFound] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false); 
   const [productInfo, setProductInfo] = useState({});
-  const toggleBox = () => setIsExpanded(!isExpanded); 
-
-  const [score, setScore] = useState(0);
-  const [posFeatures, setPosFeatures] = useState([]);
-  const [negFeatures, setNegFeatures] = useState([]);
-  const [confScore, setConfScore] = useState(0);
-
-  const getSustainabilityScore = async () => {
-    const productInfo = await new Promise((resolve, reject) => {
-      chrome.runtime?.sendMessage({ type: "getProductInfo" }, (response) => {
-        if (response) {
-          resolve(response);
-        } else {
-          reject("Product info not found");
-        }
-      });
-    });
-    const response = await AuthServiceSustainability.getScore(
-      productInfo.productID, productInfo.params
-    );
-    console.log("Sustainability score:", response.data);
-    return response.data;
-  }
+  const [timeoutReached, setTimeoutReached] = useState(false);
+  let timeoutId = null;
+  const hasFetched = useRef(false);
 
   const extractProductInfo = (url) => {
     try {
@@ -89,9 +67,22 @@ function App() {
     try {
       const response = await AuthService.getProductInfo(product.id, product.code, productInfo.params);
       console.log("API Response:", response);
-  
+
       const features = response.data.features;
   
+      const sentiment = response.data.sentiment_score;
+      const confidence = response.data.confidence_level;
+
+      if (sentiment === 0 && confidence === 0 && Object.keys(response.data.features || {}).length === 0) 
+      {
+        setProduct(prev => ({
+          ...prev,
+          noReviews: true
+        }));
+        setLoading(false);
+        setLoadingData(false);
+        return;
+      }
       // Convert features object into an array with { feature, score, review_count }
       const featureArray = Object.keys(features).map(feature => ({
         feature,
@@ -130,46 +121,51 @@ function App() {
         sustainabilityScores: response.data.sustainability_scores
       }));
       setLoadingData(false);
+      setLoading(false);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   };
 
+  const resetProductState = () => {
+    setProduct({       
+      name: "", 
+      id: "", 
+      sentimentScore: 0, 
+      confidenceLevel: 0, 
+      positiveFeatures: [],
+      negativeFeatures: [],
+      neutralFeatures: [],
+      sustainabilityScores: {}
+    });
+    setLoadingData(false);
+    setProductFound(false);
+    setTimeoutReached(false);
+  };
+
+  // 1. Setup listeners (runs once)
   useEffect(() => {
-    // Reset product when tab changes
+    // Tab change listener
     const handleTabChange = () => {
-      setProduct({       
-        name: "", 
-        id: "", 
-        sentimentScore: 0, 
-        confidenceLevel: 0, 
-        positiveFeatures: [],
-        negativeFeatures: [],
-        neutralFeatures: [],
-        sustainabilityScores: {}});
-      setLoadingData(false);
-      setProductFound(false);
-      setIsExpanded(false);
-    };    
+      resetProductState();
+    };
 
     chrome.tabs?.onActivated.addListener(handleTabChange);
-    
     return () => {
       chrome.tabs?.onActivated.removeListener(handleTabChange);
     };
   }, []);
 
+  // 2. Handle active tab changes (runs when activeTab.url changes)
   useEffect(() => {
-    // Function to request the current active tab
     const requestActiveTab = () => {
       chrome.tabs?.query({ active: true, currentWindow: true }, (tabs) => {
-        if (tabs.length > 0) {
+        if (tabs.length > 0 && tabs[0].url !== activeTab.url) {
           setActiveTab({ url: tabs[0].url, title: tabs[0].title });
         }
       });
     };
 
-    // Listener for messages from the Chrome extension
     const messageListener = (message) => {
       if (message.type === "ACTIVE_TAB_UPDATE" && message.url !== activeTab.url) {
         setActiveTab({ url: message.url, title: message.title });
@@ -179,11 +175,8 @@ function App() {
       }
     };
 
-    chrome.runtime?.onMessage.addListener(messageListener);
-
-    // Request active tab info on first load
+    chrome.runtime.onMessage.addListener(messageListener);
     requestActiveTab();
-
     chrome.runtime.sendMessage({ type: "getProductInfo" });
 
     return () => {
@@ -191,22 +184,57 @@ function App() {
     };
   }, [activeTab.url]);
 
+  // 3. Handle product extraction and data fetching (runs when activeTab.url or productInfo.params changes)
   useEffect(() => {
-    console.log(product.id, productInfo.params)
-    if (product.id && productInfo.params) {
+    if (!activeTab.url) return;
+
+    // Reset state when URL changes
+    resetProductState();
+    setLoading(true);
+    setLoadingData(true);
+    setProductFound(false);
+    hasFetched.current = false;
+
+    const extractedProduct = extractProductInfo(activeTab.url);
+    if (extractedProduct) {
+      setProduct(prev => ({
+        ...prev,
+        ...extractedProduct
+      }));
+      setProductFound(true);
+    }
+  }, [activeTab.url]);
+
+  // 4. Fetch product data when we have all required info
+  useEffect(() => {
+    console.log("Sending request to the backend with params: ", product.id, productInfo.params)
+    if (!hasFetched.current && product.id && productInfo.params) {
+      hasFetched.current = true;
       fetchProductInfo();
+      clearTimeout(timeoutId);
     }
   }, [product.id, productInfo.params]);
 
   useEffect(() => {
-    if (activeTab.url) {
-      const extractedProduct = extractProductInfo(activeTab.url);
-      if (extractedProduct) {
-        setProduct(extractedProduct);
-      }
+    // Clear timeout if params are already available
+    if (productInfo.params && !timeoutReached) {
+      clearTimeout(timeoutId);
     }
-  }, [activeTab.url]);
 
+    const timeoutId = setTimeout(() => {
+      setTimeoutReached(true); // Set the flag indicating timeout has reached
+    }, 40000); // 40 seconds
+  
+    // Check if params are available, if not, prompt user to reload
+    if (!productInfo.params && !timeoutReached) {
+      setLoading(false);
+      setLoadingData(false);
+    }
+  
+    return () => {
+      clearTimeout(timeoutId); // Clean up timeout on effect cleanup
+    };
+  }, [productInfo.params, timeoutReached]);
 
   return (
     <div className="container">
@@ -218,24 +246,37 @@ function App() {
       <h1>
         {product.name || "No product detected"}
       </h1>
-      {!loadingData && (
+      {!loadingData && product.noReviews && (
+        <h3>Not enough reviews to calculate a score.</h3>
+      )}
+      {!loadingData && !product.noReviews && (
         <div className="sentiment-components">
-          <div className="wheel-container">
-            <SentimentWheel percentage={Math.round(product.sentimentScore)} />
-            <div className="info-button-wrapper">
-              <InfoButton />
+          <div className="wheel-with-text">
+            <div className="wheel-container">
+              <SentimentWheel percentage={Math.round(product.sentimentScore)} />
+              <div className="info-button-wrapper">
+                <InfoButton informationText="This score is calculated by performing a sentiment analysis of the reviews left by users using Azure AI by Microsoft."/>
+              </div>
             </div>
+            <strong>Users that believe this product is satisfactory.</strong>
           </div>
-          <ConfidenceScore Score={product.confidenceLevel} />
-          <div className={`features-box ${isExpanded ? 'expanded' : ''}`}>
+
+          <ConfidenceScore Score={product.confidenceLevel} className='confidence-score' />
+          <div className='features-box'>
               <FeatureList likedFeatures={product.positiveFeatures} neutralFeatures={product.neutralFeatures} dislikedFeatures={product.negativeFeatures} />
+          </div> 
           </div>
-          {/* dummy values for sustainability tabs, fill in actual scores */}
-          <SustainabilityTabs overallScore={79} energyEfficiencyScore={54} energyConsumptionScore={0} otherScore={42}/>
-        </div>
+      )}
+      {!loadingData && (
+          <SustainabilityTabs overallScore={product.sustainabilityScores.percentile} tdp={product.sustainabilityScores.tdp} energyPoints={product.sustainabilityScores.energyPoints} performancePoints={product.sustainabilityScores.performancePoints}/>
       )}
       {loadingData && (
         <h3>Calculating the score...</h3>
+      )}
+      {loadingData && timeoutReached && (
+          <div className="alert">
+            <h3>It seems like the data is taking longer than expected. Please reload the page.</h3>
+          </div>
       )}
       </> }
     </div>
