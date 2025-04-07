@@ -1,31 +1,34 @@
-.featuresTitle{
+.featuresTitle {
     font-size: 18px;
     font-weight: 640;
-    text-align: left;
+    text-align: center;
     width: 100%;
+    margin-bottom: 10px;
   }
 
-.features {
-    display: flex; /* Change from grid to flex */
-    flex-wrap: wrap; /* Allow items to wrap to next line */
+  .features {
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
-    width: 100%;
-    margin-right: 10px;
-    margin-left: 10px;
-}
+    justify-content: center; 
+    align-items: center; 
+    margin: 0 auto;
+    max-width: 90%;
+    text-align: center;
+  }
 
 .likedFeature, .dislikedFeature, .neutralFeature {
     display: flex;
-    align-items: center;  /* Center text vertically */
-    justify-content: flex-start;  /* Align text to the left */
+    align-items: center;
+    justify-content: flex-start; 
     border-radius: 1cm;
     font-size: 12px;
     height: 16px;
     width: fit-content;
-    padding: 8px 12px;  /* Add padding for better spacing */
+    padding: 8px 12px;  
     word-wrap: break-word;
     font-weight: bold;
-    transition: all 0.3s ease;  /* Smooth transition for hover effects */
+    transition: all 0.3s ease;  
     margin-right: 2px;
     margin-bottom: 2px;
 }

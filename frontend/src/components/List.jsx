@@ -5,7 +5,7 @@ import DownArrow from "../assets/arrow-down.svg";
 
 import '../styles/List.css';
 
-const FeatureList = ({ likedFeatures, dislikedFeatures}) => {
+const FeatureList = ({ likedFeatures, neutralFeatures, dislikedFeatures}) => {
     return(
         <div className='features'>
             <div className="featuresTitle">Customer Feedback by Feature</div>

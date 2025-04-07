@@ -38,7 +38,7 @@ const IndividualScore = ({score}) => {
                 <span className={`${filling >= 4?'fill':'blank'}`}/>
                 <span className={`${filling >= 5?'fill':'blank'}`}/>
             </div>
-            <div className='text'>
+            <div className='poor-excellent'>
                 <span className='poor'>Poor</span>
                 <span className='excellent'>Excellent</span>
             </div>

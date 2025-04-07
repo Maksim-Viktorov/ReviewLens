@@ -22,3 +22,10 @@
 .poor, .excellent{
     font-size: 13px;
 }
+
+.poor-excellent{
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}

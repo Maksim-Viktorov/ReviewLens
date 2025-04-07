@@ -36,9 +36,11 @@ const SustainabilityTabs =({overallScore, tdp, energyPoints, performancePoints})
             </div>
             {/* the contents of the tabs is below */}
             <div className="tab-content">
-              {key === 'one' && <div>
+              {key === 'one' && <div className='first-score'>
                 <SustainabilityScore score ={overallScore}/>
-                <p>This product has a sustainability score that ranks higher than {overallScore}% of other CPUs. The higher the score, the more efficient the product and the more environmentally friendly it is.</p>
+                <div className='fyi-box'>
+                <p className='fyi'>This product has a sustainability score that ranks higher than {overallScore}% of other CPUs. The higher the score, the more efficient the product and the more environmentally friendly it is.</p>
+                </div>
                 </div>}
   
               {key === 'two' && <div>

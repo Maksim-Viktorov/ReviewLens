@@ -1,7 +1,7 @@
 .tabsParentElement{
-  width: 90%;
-  margin-right: 10px;
-  margin-left: 10px;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
 }
 
 .tabs {
@@ -10,14 +10,17 @@
   align-items: center;
   border-radius: 1cm;
   justify-content: center;
-  width: 90%; 
+  width: 100%; 
+  margin: 0 auto;
 }
 
 .tabsTitle{
   font-size: 18px;
   font-weight: 640;
-  text-align: left; 
+  text-align: center;
+  width: 100%;
   margin-bottom: 10px;
+  margin-top: 25px;
 }
   
 .tab {
@@ -43,9 +46,10 @@
 }
 
 .tab-content {
-  padding-right: 20px;
-  padding-top: 20px;
-  padding-bottom: 20px;
+  width: 100%;
+  text-align: center;
+  flex-direction: column;
+  align-items: center;
 }
 
 .infoButton {
@@ -66,4 +70,15 @@
 .three{
   z-index: 1;
 }
-  
+
+.fyi, .no-scores{
+  font-size: 14px;
+}
+
+.fyi-box{
+  max-width: 400px;
+}
+
+.first-score{
+  margin-top: 15px;
+}

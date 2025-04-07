@@ -237,7 +237,7 @@ function App() {
   }, [productInfo.params, timeoutReached]);
 
   return (
-    <div className="container">
+    <div className="app-container">
       <header>
         <Image id ="dellLogo" src = {DellLogo} className="logo"/>
       </header>
