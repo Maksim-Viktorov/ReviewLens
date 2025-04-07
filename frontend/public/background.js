@@ -12,9 +12,15 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.action.onClicked.addListener(() => {
   // Get the current window
   chrome.windows.getCurrent((window) => {
+    if (chrome.runtime.lastError) {
+      console.error("Error getting current window:", chrome.runtime.lastError);
+      return;
+    }
     if (window) {
       // Open the side panel in the current window
-      chrome.sidePanel.open({ windowId: window.id });
+      chrome.sidePanel.open({ windowId: window.id }).catch((err) => {
+        console.error("Error opening side panel:", err);
+      });
     } else {
       console.error("No active window found.");
     }
@@ -30,6 +36,10 @@ function sendActiveTabInfo() {
         type: "ACTIVE_TAB_UPDATE", 
         url: tab.url, 
         title: tab.title 
+      }, (response) => {
+        if (chrome.runtime.lastError) {
+          console.error("Error sending message:", chrome.runtime.lastError);
+        }
       });
     }
   });
@@ -44,18 +54,26 @@ chrome.tabs.onActivated.addListener(() => {
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.status === "complete" && tab.active) {
     function getProductInfo(extid) {
-      const sc = window.Dell.Metrics.sc;
-      console.log("send Dell Metrics", sc);
-      if (typeof sc === "object") {
-        chrome.runtime.sendMessage(extid, {
-          type: "setProductInfo",
-          params: {
-            country: sc.country,
-            customerset: sc.customerset,
-            language: sc.language,
-            segment: sc.segment
-          }
-        });
+      try {
+        const sc = window.Dell.Metrics.sc;
+        console.log("send Dell Metrics", sc);
+        if (typeof sc === "object") {
+          chrome.runtime.sendMessage(extid, {
+            type: "setProductInfo",
+            params: {
+              country: sc.country,
+              customerset: sc.customerset,
+              language: sc.language,
+              segment: sc.segment
+            }
+          }, (response) => {
+            if (chrome.runtime.lastError) {
+              console.error("Error sending message:", chrome.runtime.lastError);
+            }
+          });
+        }
+      } catch (err) {
+        console.error("Failed to get Dell Metrics:", err);
       }
     };
     chrome.scripting.executeScript({
