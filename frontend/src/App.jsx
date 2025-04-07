@@ -30,7 +30,7 @@ function App() {
   const [productFound, setProductFound] = useState(false);
   const [productInfo, setProductInfo] = useState({});
   const [timeoutReached, setTimeoutReached] = useState(false);
-  let timeoutId = null;
+  const timeoutId = useRef(null);
   const hasFetched = useRef(false);
 
   const extractProductInfo = (url) => {
@@ -211,19 +211,19 @@ function App() {
     if (!hasFetched.current && product.id && productInfo.params) {
       hasFetched.current = true;
       fetchProductInfo();
-      clearTimeout(timeoutId);
+      clearTimeout(timeoutId.current);
     }
   }, [product.id, productInfo.params]);
 
   useEffect(() => {
     // Clear timeout if params are already available
     if (productInfo.params && !timeoutReached) {
-      clearTimeout(timeoutId);
+      clearTimeout(timeoutId.current);
     }
 
-    const timeoutId = setTimeout(() => {
-      setTimeoutReached(true); // Set the flag indicating timeout has reached
-    }, 40000); // 40 seconds
+    timeoutId.current = setTimeout(() => {
+      setTimeoutReached(true);
+    }, 40000);
   
     // Check if params are available, if not, prompt user to reload
     if (!productInfo.params && !timeoutReached) {
@@ -232,7 +232,7 @@ function App() {
     }
   
     return () => {
-      clearTimeout(timeoutId); // Clean up timeout on effect cleanup
+      clearTimeout(timeoutId.current);// Clean up timeout on effect cleanup
     };
   }, [productInfo.params, timeoutReached]);
 
