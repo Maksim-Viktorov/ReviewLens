@@ -5,7 +5,7 @@ import DownArrow from "../assets/arrow-down.svg";
 
 import '../styles/List.css';
 
-const FeatureList = ({ likedFeatures, neutralFeatures, dislikedFeatures}) => {
+const FeatureList = ({ likedFeatures, dislikedFeatures}) => {
     return(
         <div className='features'>
             <div className="featuresTitle">Customer Feedback by Feature</div>
@@ -20,8 +20,8 @@ const FeatureList = ({ likedFeatures, neutralFeatures, dislikedFeatures}) => {
                 </span>
             ))}
             {dislikedFeatures.map((DislikedFeature, index) => (
-                <span key={index} className='dislikedFeature'>
-                    <Image className = 'icon' src={DownArrow} alt = 'cross icon'/>{DislikedFeature}
+                <span key={index} className='dislikedFeature' data-testid={`disliked-feature-${index}`}>
+                    <Image className='icon' src={DownArrow} alt='cross icon' />{DislikedFeature}
                 </span>
             ))}
         </div>
@@ -29,9 +29,8 @@ const FeatureList = ({ likedFeatures, neutralFeatures, dislikedFeatures}) => {
 }
 
 FeatureList.propTypes = {
-  likedFeatures: PropTypes.arrayOf(PropTypes.string).isRequired,
-  dislikedFeatures: PropTypes.arrayOf(PropTypes.string).isRequired,
+    likedFeatures: PropTypes.arrayOf(PropTypes.string).isRequired,
+    dislikedFeatures: PropTypes.arrayOf(PropTypes.string).isRequired,
 };
-
 
 export default FeatureList;
