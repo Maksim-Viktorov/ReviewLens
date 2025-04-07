@@ -67,14 +67,20 @@ function App() {
     try {
       const response = await AuthService.getProductInfo(product.id, product.code, productInfo.params);
       console.log("API Response:", response);
-
+      
       const features = response.data.features;
-  
       const sentiment = response.data.sentiment_score;
       const confidence = response.data.confidence_level;
-
-      if (sentiment === 0 && confidence === 0 && Object.keys(response.data.features || {}).length === 0) 
-      {
+      const sustainabilityScores = response.data.sustainability_scores;
+      
+      // Set sustainability scores independently of review data
+      setProduct(prev => ({
+        ...prev,
+        sustainabilityScores
+      }));
+      
+      // Handle case: no reviews
+      if (sentiment === 0 && confidence === 0 && Object.keys(features || {}).length === 0) {
         setProduct(prev => ({
           ...prev,
           noReviews: true
@@ -83,43 +89,38 @@ function App() {
         setLoadingData(false);
         return;
       }
-      // Convert features object into an array with { feature, score, review_count }
+      
+      // Process features and sentiment
       const featureArray = Object.keys(features).map(feature => ({
         feature,
         score: features[feature].score,
         review_count: features[feature].review_count,
       }));
-  
-      // Classify features based on score
+      
+      // Classify
       const posFeatures = featureArray
         .filter(f => f.score > 0.5)
         .sort((a, b) => b.review_count - a.review_count)
         .slice(0, 5);
-  
       const neutFeatures = featureArray
         .filter(f => f.score >= 0.2 && f.score <= 0.5)
         .sort((a, b) => b.review_count - a.review_count)
         .slice(0, 5);
-  
       const negFeatures = featureArray
         .filter(f => f.score < 0.2)
         .sort((a, b) => b.review_count - a.review_count)
         .slice(0, 5);
-  
-      const likedFeatures = posFeatures.map(f => f.feature);
-      const dislikedFeatures = negFeatures.map(f => f.feature);
-      const mehFeatures = neutFeatures.map(f => f.feature);
-  
-      // Merge new data with existing product state
+      
+      // Set sentiment & features
       setProduct(prevProduct => ({
-        ...prevProduct, // Keep name & id
-        sentimentScore: response.data.sentiment_score, 
-        confidenceLevel: response.data.confidence_level,
-        positiveFeatures: likedFeatures,
-        negativeFeatures: dislikedFeatures,
-        neutralFeatures: mehFeatures,
-        sustainabilityScores: response.data.sustainability_scores
+        ...prevProduct,
+        sentimentScore: sentiment,
+        confidenceLevel: confidence,
+        positiveFeatures: posFeatures.map(f => f.feature),
+        negativeFeatures: negFeatures.map(f => f.feature),
+        neutralFeatures: neutFeatures.map(f => f.feature)
       }));
+      
       setLoadingData(false);
       setLoading(false);
     } catch (error) {
@@ -247,7 +248,7 @@ function App() {
         {product.name || "No product detected"}
       </h1>
       {!loadingData && product.noReviews && (
-        <h3>Not enough reviews to calculate a score.</h3>
+        <div style= {{ fontSize: '18px'}}>Not enough reviews to calculate a score.</div>
       )}
       {!loadingData && !product.noReviews && (
         <div className="sentiment-components">
