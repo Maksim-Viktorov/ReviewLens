@@ -1,4 +1,4 @@
-/* eslint-disable no-undef */
+ 
 import { useEffect, useState, useRef } from "react";
 import './App.css';
 import Image from 'react-bootstrap/Image';
@@ -144,7 +144,7 @@ function App() {
     setTimeoutReached(false);
   };
 
-  // 1. Setup listeners (runs once)
+  // Setup listeners (runs once)
   useEffect(() => {
     // Tab change listener
     const handleTabChange = () => {
@@ -157,7 +157,7 @@ function App() {
     };
   }, []);
 
-  // 2. Handle active tab changes (runs when activeTab.url changes)
+  // Handle active tab changes (runs when activeTab.url changes)
   useEffect(() => {
     const requestActiveTab = () => {
       chrome.tabs?.query({ active: true, currentWindow: true }, (tabs) => {
@@ -185,7 +185,7 @@ function App() {
     };
   }, [activeTab.url]);
 
-  // 3. Handle product extraction and data fetching (runs when activeTab.url or productInfo.params changes)
+  // Handle product extraction and data fetching (runs when activeTab.url or productInfo.params changes)
   useEffect(() => {
     if (!activeTab.url) return;
 
@@ -206,7 +206,7 @@ function App() {
     }
   }, [activeTab.url]);
 
-  // 4. Fetch product data when we have all required info
+  // Fetch product data when we have all required info
   useEffect(() => {
     console.log("Sending request to the backend with params: ", product.id, productInfo.params)
     if (!hasFetched.current && product.id && productInfo.params) {
