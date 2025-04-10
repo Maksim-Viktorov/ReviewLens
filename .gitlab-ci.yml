@@ -1,6 +1,7 @@
 stages:
   - install
   - lint
+  - test
   - build
 
 variables:
@@ -54,6 +55,32 @@ lint_frontend:
     - npm install -g pnpm
     - export PATH="$PATH:$(pwd)/node_modules/.bin"
     - pnpm run lint
+
+test_backend:
+  stage: test
+  image: $NODE_IMAGE
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - backend/node_modules/
+    policy: pull
+  script:
+    - cd backend
+    - npm run test -- --ci
+
+test_frontend:
+  stage: test
+  image: $NODE_IMAGE
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - frontend/node_modules/
+    policy: pull
+  script:
+    - cd frontend
+    - npm install -g pnpm
+    - pnpm install
+    - pnpm test -- --watchAll=false
 
 build_backend:
   stage: build
