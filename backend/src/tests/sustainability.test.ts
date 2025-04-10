@@ -16,9 +16,9 @@ describe('testing getScore', () => {
 
         expect(score).toEqual({
             "processorModel": "Intel 1215U",
-            "tdp": 15,
-            "performancePoints": 5258.5,
-            "energyPoints": 351,
+            "tdp": 0.8163265306122449,
+            "performancePoints": 0.2624525853463765,
+            "energyPoints": 0.4173602853745541,
             "percentile": 41
         });
     })
@@ -29,9 +29,9 @@ describe('testing getScore', () => {
 
         expect(score).toEqual({
             "processorModel": "Intel 155H",
-            "tdp": 15,
-            "performancePoints": 7926.5,
-            "energyPoints": 528,
+            "tdp": 0.8163265306122449,
+            "performancePoints": 0.3956128967857856,
+            "energyPoints": 0.6278240190249703,
             "percentile": 71
         });
     })
@@ -42,9 +42,9 @@ describe('testing getScore', () => {
 
         expect(score).toEqual({
             "processorModel": "AMD 8540U",
-            "tdp": 28,
-            "performancePoints": 7632,
-            "energyPoints": 273,
+            "tdp": 0.5510204081632653,
+            "performancePoints": 0.38091435416250746,
+            "energyPoints": 0.32461355529131986,
             "percentile": 26
         });
     })
