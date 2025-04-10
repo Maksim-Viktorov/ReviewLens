@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { expect, test } from "@jest/globals";
-import FeatureList from '../components/List';
+import FeatureList from '../src/components/List';
 
 test('renders liked and disliked features correctly', () => {
     const likedFeatures = ['Feature 1', 'Feature 2'];

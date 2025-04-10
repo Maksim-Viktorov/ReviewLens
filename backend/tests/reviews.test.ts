@@ -3,7 +3,7 @@ import { ReviewComment } from '@src/interfaces/reviews';
 import { TextAnalyticsClient, AzureKeyCredential} from "@azure/ai-text-analytics"; 
 import OpenAI from 'openai'; 
 
-import { removeProduct } from "../db/utils/product"; 
+import { removeProduct } from "../src/db/utils/product";
 
 jest.mock('@azure/ai-text-analytics');
 const mockedTextAnalyticsClient = TextAnalyticsClient as jest.MockedClass<typeof TextAnalyticsClient>;

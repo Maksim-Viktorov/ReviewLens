@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { expect, test } from "@jest/globals";
-import { Loading } from '../components/Loading';
+import { Loading } from '../src/components/Loading';
 
 test('renders loading indicator and text correctly', () => {
   const text = 'Loading...';

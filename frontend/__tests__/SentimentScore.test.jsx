@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom'; 
 import { expect, test } from "@jest/globals";
-import SentimentWheel from "../components/SentimentWheel";
+import SentimentWheel from "../src/components/SentimentWheel";
 
 
 test("renders sentiment score correctly", async () => {

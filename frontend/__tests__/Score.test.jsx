@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { expect, test } from "@jest/globals";
-import ConfidenceScore from '../components/Score';
+import ConfidenceScore from '../src/components/Score';
 
 test('renders confidence score correctly', () => {
     const score = 85;

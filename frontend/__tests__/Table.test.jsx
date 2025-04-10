@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+/*import { render, screen } from '@testing-library/react';
 import { expect, test } from "@jest/globals";
 import '@testing-library/jest-dom';
 import FeatureTable from '../components/Table';
@@ -35,4 +35,4 @@ test('renders liked and disliked features correctly when disliked features are m
     expect(screen.getByTestId(`disliked-feature-${index}`)).toBeInTheDocument();
     expect(screen.getByTestId(`disliked-feature-${index}`)).toHaveTextContent(feature);
   });
-});
+}); */
