@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = "http://localhost:8080/api/review";
+const API_BASE_URL = "https://zdxfe65lu3.execute-api.eu-north-1.amazonaws.com/dev/api/review";
 
 class AuthService {
 
