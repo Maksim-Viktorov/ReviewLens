@@ -111,17 +111,8 @@ build_frontend:
     - pnpm run build
 
 lambda_deploy:
+  image: amazon/aws-cli:2.13.21
   stage: deploy
-  image: amazonlinux:2
-  before_script:
-    - yum install -y zip unzip curl tar gzip
-    - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
-    - unzip awscliv2.zip
-    - ./aws/install
-    - export PATH=$PATH:/usr/local/bin
-    - aws configure set aws_access_key_id "$REMOVED_AWS_ACCESS_KEY"
-    - aws configure set aws_secret_access_key "REMOVED_AWS_SECRET_ACCESS_KEY"
-    - aws configure set region "eu-west-1"
   script:
     - cd backend
     - npm install
@@ -129,7 +120,8 @@ lambda_deploy:
     - zip -r function.zip build node_modules package.json
     - aws lambda update-function-code \
         --function-name your-lambda-function-name \
-        --zip-file fileb://function.zip
+        --zip-file fileb://function.zip \
+        --region eu-west-1
   only:
     - main
   when: manual
