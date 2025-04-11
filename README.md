@@ -12,20 +12,39 @@ When the user is on a product page and is considering purchasing the product, th
 ## Installation
 ### For Frontend
 
-Please navigate to the frontend folder for more instructions on how to install dependencies and start the application.
+#### 1. Install npm packages
+```
+cd frontend
+pnpm install (or "npm install" if pnpm doesn't work)
+```
+#### 2. Create extension
+```
+pnpm run build -> creates dist folder (or "npm run build" if pnpm doesn't work)
+pnpm install any packages that weren't installed with the previous commands
+open Chrome
+go to chrome://extensions/
+toggle developer mode
+click load unpacked
+select dist folder
+```
+every time you edit the code, re-build the app (pnpm run build) and reload the extension on chrome://extensions/
 
 ### For Backend
 
-Please navigate to the backend folder for more instructions on how to set up the api and start the backend.
+The backend is hosted on AWS so there is no action needed to set up the backend and run it.
 
+If you decide to run the backed locally:
+####1. Change the API URL in the frontend
+In the frontend folder, look for the "AuthService" file and change
+```
+const API_BASE_URL = "https://zdxfe65lu3.execute-api.eu-north-1.amazonaws.com/dev/api/review";
+```
+to
+```
+const API_BASE_URL = "http://localhost:8080/api/review";
+```
+Re-build the app (pnpm run build) and reload the extension on chrome://extensions/
 
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+#### 2. Set up backend
+Navigate to the backend folder for more instructions on how to set up the api and start the backend.
 
