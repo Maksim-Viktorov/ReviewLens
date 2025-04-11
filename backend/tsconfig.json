@@ -37,5 +37,6 @@
     /* Advanced Options */
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true
-  }
+  },
+  "include": ["src"]
 }

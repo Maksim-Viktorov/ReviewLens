@@ -1,5 +1,5 @@
-import { ReviewFeatures } from "@src/interfaces/reviews";
-import { SustainabilityScoreResponse } from "@src/interfaces/sustainability";
+import { ReviewFeatures } from "./reviews";
+import { SustainabilityScoreResponse } from "./sustainability";
 
 export interface BackendResponse {
   sentiment_score: number,

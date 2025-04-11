@@ -1,11 +1,11 @@
 import { Controller, Get, Route, Path, Request, Queries} from 'tsoa';
 import express from 'express';
-import ReviewService from '@src/services/reviews';
-import SustainabilityService from '@src/services/sustainability';
-import { ReviewFeatures, SentimentResponse } from '@src/interfaces/reviews';
-import { SustainabilityProductParams } from '@src/interfaces/sustainability';
-import { BackendResponse } from '@src/interfaces/response';
 
+import ReviewService from '../services/reviews';
+import SustainabilityService from '../services/sustainability';
+import { ReviewFeatures, SentimentResponse } from '../interfaces/reviews';
+import { SustainabilityProductParams } from '../interfaces/sustainability';
+import { BackendResponse } from '../interfaces/response';
 import { fetchProductById, modifyProduct, createProduct } from "../db/utils/product";
 
 
@@ -86,7 +86,17 @@ export class ReviewController extends Controller {
             allFeatures[key] = newFeature;
           }
         }
-        await modifyProduct(productId, { sentiment_score, review_count, features: allFeatures });
+
+        const safeFeatures = JSON.parse(JSON.stringify(allFeatures, (key, value) => {
+          return key.startsWith('$') ? undefined : value;
+        }));
+        console.log("Feature keys before saving:", Object.keys(safeFeatures));
+        
+        await modifyProduct(productId, {
+          sentiment_score,
+          review_count,
+          features: safeFeatures
+        });
       } else {
         sustainability_scores = await SustainabilityService.getScore(productCode, productParams);
         await createProduct({_id: productId, sentiment_score, review_count, features: allFeatures, sustainability_scores });

@@ -1,16 +1,19 @@
 // import Reviews from '@src/db/models/reviews';
+
+import axios from 'axios';
+import OpenAI from 'openai';
+import { faker } from '@faker-js/faker';
+import { TextAnalyticsClient } from "@azure/ai-text-analytics";
+
+import config from '../config';
 import {
   SentimentResponse,
   ReviewFeatures,
   ReviewResponse,
-} from '@src/interfaces/reviews';
-import axios from 'axios';
-import { faker } from '@faker-js/faker';
-import { TextAnalyticsClient } from "@azure/ai-text-analytics";
-import config from '@src/config';
-import { ReviewComment } from '@src/interfaces/reviews';
-import '@src/interfaces/index';
-import OpenAI from 'openai';
+  ReviewComment
+} from '../interfaces/reviews';
+
+import '../interfaces/index';
 
 export class ReviewService {
   static getComments = async (size: number, maxPages: number, productId: string, date: number): Promise<ReviewResponse> => {

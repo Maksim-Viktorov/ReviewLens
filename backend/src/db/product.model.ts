@@ -1,6 +1,7 @@
 import mongoose, { Document, Schema } from "mongoose";
-import { ReviewFeatures } from "@src/interfaces/reviews";
-import { SustainabilityScoreResponse } from "@src/interfaces/sustainability";
+
+import { ReviewFeatures } from "../interfaces/reviews";
+import { SustainabilityScoreResponse } from "../interfaces/sustainability";
 
 interface Product extends Document {
   _id: string;
