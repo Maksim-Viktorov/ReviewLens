@@ -1,9 +1,13 @@
+import js from '@eslint/js'
+import globals from 'globals'
+import react from 'eslint-plugin-react'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
 import vitest from 'eslint-plugin-vitest'
 
 export default [
   { ignores: ['dist'] },
 
-  // Your existing config
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
@@ -38,7 +42,6 @@ export default [
     },
   },
 
-  // ✅ Add this Vitest-specific block
   {
     files: ['**/*.test.{js,jsx}', '**/__tests__/**/*.{js,jsx}'],
     plugins: { vitest },
@@ -47,7 +50,12 @@ export default [
     },
     languageOptions: {
       globals: {
-        ...vitest.configs.recommended.languageOptions.globals,
+        vi: true,
+        test: true,
+        expect: true,
+        describe: true,
+        beforeEach: true,
+        afterEach: true,
       },
     },
   },
