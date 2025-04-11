@@ -112,7 +112,7 @@ build_frontend:
 
 lambda_deploy:
   stage: deploy
-  image: amazonlinux:latest
+  image: amazonlinux:2
   before_script:
     - yum install -y zip unzip curl tar gzip
     - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
