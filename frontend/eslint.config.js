@@ -1,19 +1,17 @@
-import js from '@eslint/js'
-import globals from 'globals'
-import react from 'eslint-plugin-react'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
+import vitest from 'eslint-plugin-vitest'
 
 export default [
   { ignores: ['dist'] },
+
+  // Your existing config
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
       ecmaVersion: 2020,
       globals: {
-        ...globals.browser, // Browser globals (e.g., window, document)
-        chrome: true, // Fix 'chrome is not defined' error
-        Dell: true
+        ...globals.browser,
+        chrome: true,
+        Dell: true,
       },
       parserOptions: {
         ecmaVersion: 'latest',
@@ -30,13 +28,27 @@ export default [
     rules: {
       ...js.configs.recommended.rules,
       ...react.configs.recommended.rules,
-      ...react.configs["jsx-runtime"].rules,
+      ...react.configs['jsx-runtime'].rules,
       ...reactHooks.configs.recommended.rules,
-      "react/jsx-no-target-blank": "off",
-      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
-      "react/prop-types": "off", // Fixes 'prop-types missing' errors
-      "react-hooks/exhaustive-deps": "warn", // Prevents CI from failing due to useEffect warnings
-      "no-unused-vars": "warn",
+      'react/jsx-no-target-blank': 'off',
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      'react/prop-types': 'off',
+      'react-hooks/exhaustive-deps': 'warn',
+      'no-unused-vars': 'warn',
+    },
+  },
+
+  // ✅ Add this Vitest-specific block
+  {
+    files: ['**/*.test.{js,jsx}', '**/__tests__/**/*.{js,jsx}'],
+    plugins: { vitest },
+    rules: {
+      ...vitest.configs.recommended.rules,
+    },
+    languageOptions: {
+      globals: {
+        ...vitest.configs.recommended.languageOptions.globals,
+      },
     },
   },
 ]

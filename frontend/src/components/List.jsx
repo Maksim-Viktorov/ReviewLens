@@ -10,12 +10,12 @@ const FeatureList = ({ likedFeatures, neutralFeatures, dislikedFeatures}) => {
         <div className='features'>
             <div className="featuresTitle">Customer Feedback by Feature</div>
             {likedFeatures.map((LikedFeature, index) => (
-                <span key={index} className='likedFeature'>
+                <span key={index} className='likedFeature' data-testid={`liked-feature-${index}`}>
                     <Image className = 'icon' src={UpArrow} alt = 'check icon'/>{LikedFeature}
                 </span>
             ))}
             {neutralFeatures.map((NeutralFeature, index) => (
-                <span key={index} className='neutralFeature'>
+                <span key={index} className='neutralFeature' data-testid={`neutral-feature-${index}`}>
                     {/* <Image className = 'icon' src={RightArrow} alt = 'line in circle icon'/>*/}{NeutralFeature}
                 </span>
             ))}

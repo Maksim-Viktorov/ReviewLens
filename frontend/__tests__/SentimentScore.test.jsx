@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom'; 
-import { expect, test } from "@jest/globals";
 import SentimentWheel from "../src/components/SentimentWheel";
 
 

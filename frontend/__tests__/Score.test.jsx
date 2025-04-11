@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { expect, test } from "@jest/globals";
 import ConfidenceScore from '../src/components/Score';
 
 test('renders confidence score correctly', () => {
@@ -14,5 +13,5 @@ test('renders confidence score correctly', () => {
     expect(scoreElement).toBeInTheDocument();
     expect(scoreElement).toHaveTextContent(`${score}%`);
     expect(textElement).toBeInTheDocument();
-    expect(textElement).toHaveTextContent('Confidence Score');
+    expect(textElement).toHaveTextContent('Confidence Level (based on review volume)');
 });
