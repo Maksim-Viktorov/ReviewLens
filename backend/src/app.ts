@@ -1,3 +1,4 @@
+import dotenv from 'dotenv';
 import express, { json, urlencoded, Response, Request } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import OpenAI from 'openai';
@@ -8,6 +9,7 @@ import { RegisterRoutes } from './appRoutesTSOA';
 import swaggerJSON from './swagger.json';
 import config from './config';
 
+dotenv.config();
 
 class App {
   private app: express.Express;
